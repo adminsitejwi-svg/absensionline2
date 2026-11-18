@@ -1,0 +1,369 @@
+/* =====================================================================
+ *  Tampilan HP / tablet untuk semua halaman (dimuat paling akhir).
+ *  - grid & kartu tidak melebihi lebar layar
+ *  - tabel berubah menjadi kartu bertumpuk (label kolom dari <th>,
+ *    dipasang otomatis oleh skrip di layouts/app.blade.php)
+ *  - form filter, judul halaman & login menyesuaikan lebar layar
+ * ===================================================================== */
+
+/* cegah geser ke samping. Pakai "clip", bukan "hidden": overflow hidden di html/body
+   membuat topbar sticky ikut hilang saat halaman di-scroll */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* topbar (navbar) selalu menempel di atas saat halaman di-scroll */
+.pc-header {
+    position: sticky !important;
+    top: 0;
+    z-index: 1025;
+}
+
+/* isi grid boleh menyusut (teks panjang tidak mendorong kartu keluar layar) */
+.pc-container .grid > *,
+.db-hero-grid > *,
+.db-toko-grid > *,
+.db-list-grid > * {
+    min-width: 0;
+}
+
+.pc-container img,
+.pc-container video,
+.pc-container canvas {
+    max-width: 100%;
+}
+
+/* ---------- Tablet & HP (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+    .db-list-grid,
+    .db-list-grid.is-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- HP (<= 768px) ---------- */
+@media (max-width: 768px) {
+    .pc-header {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .db-page {
+        padding: 16px 16px calc(18vw + 20px) !important;
+    }
+
+    /* judul halaman */
+    .db-judul {
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .db-judul-ic {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 23px;
+    }
+
+    .db-judul-top {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .db-judul-top b {
+        font-size: 20px;
+    }
+
+    .db-judul-top small {
+        font-size: 12.5px;
+    }
+
+    .db-judul-aksi {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .db-judul-aksi > * {
+        flex: 1;
+    }
+
+    /* kartu dashboard */
+    .db-hero {
+        gap: 16px;
+        min-height: 0;
+        padding: 18px 56px 18px 16px;
+    }
+
+    .db-hero-ic {
+        width: 54px;
+        height: 54px;
+        font-size: 26px;
+    }
+
+    .db-hero-angka {
+        font-size: 28px;
+    }
+
+    .db-hero-go {
+        right: 14px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .db-toko-atas {
+        min-height: 0;
+    }
+
+    .db-toko-hias {
+        font-size: 64px;
+    }
+
+    .db-list-head {
+        flex-wrap: wrap;
+    }
+
+    .db-cari {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .db-row {
+        padding: 10px 14px;
+    }
+
+    /* form filter & isian: penuh selebar layar, tidak meluber */
+    .pc-container form.flex,
+    .pc-container form .flex.flex-wrap {
+        flex-wrap: wrap;
+    }
+
+    .pc-container form.flex > input,
+    .pc-container form.flex > select {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .pc-container form.flex > button,
+    .pc-container form.flex > a {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
+    .pc-container input,
+    .pc-container select,
+    .pc-container textarea {
+        max-width: 100%;
+    }
+
+    /* ---------- Tabel -> kartu bertumpuk ---------- */
+    .ra-tabel-hp,
+    .ra-tabel-hp tbody,
+    .ra-tabel-hp tr,
+    .ra-tabel-hp td {
+        display: block;
+        width: 100%;
+    }
+
+    .ra-tabel-hp thead {
+        display: none;
+    }
+
+    .ra-tabel-hp tbody tr {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--ra-border);
+    }
+
+    .ra-tabel-hp tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .ra-tabel-hp td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 6px 0 !important;
+        text-align: right;
+        white-space: normal !important;
+        border: 0 !important;
+    }
+
+    .ra-tabel-hp td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        opacity: .75;
+    }
+
+    .ra-tabel-hp td > * {
+        min-width: 0;
+    }
+
+    /* kolom pertama (nama) jadi judul kartu */
+    .ra-tabel-hp td:first-child {
+        display: block;
+        text-align: left;
+        font-size: 14.5px;
+    }
+
+    .ra-tabel-hp td:first-child::before {
+        display: none;
+    }
+
+    /* baris kosong / colspan */
+    .ra-tabel-hp td[colspan] {
+        display: block;
+        text-align: center;
+    }
+
+    .ra-tabel-hp td[colspan]::before {
+        display: none;
+    }
+
+    /* kolom aksi: tombol rata kanan & boleh turun baris */
+    .ra-tabel-hp td .flex {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .ra-tabel-hp td form.flex {
+        width: 100%;
+    }
+
+    .ra-tabel-hp td form.flex > * {
+        flex: 1 1 100%;
+        width: 100% !important;
+    }
+
+    /* pagination */
+    .pc-container nav[role="navigation"] {
+        overflow-x: auto;
+    }
+
+    /* kamera absensi / daftar wajah */
+    #scanAbsensi,
+    #daftarWajah {
+        gap: 16px;
+    }
+
+    #scanAbsensi > section,
+    #daftarWajah > section {
+        padding: 14px;
+    }
+}
+
+/* ---------- HP kecil (<= 400px) ---------- */
+@media (max-width: 400px) {
+    .db-hero-note {
+        font-size: 12px;
+    }
+
+    .db-toko-bawah {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+    }
+}
+
+/* ---------- Login / lupa password ---------- */
+@media (max-width: 900px) {
+    body.login-page {
+        align-items: flex-start;
+        padding: 16px !important;
+    }
+
+    /* teks kecil paling bawah panel kiri menimpa deskripsi saat ditumpuk */
+    .lg-brand > .lg-kecil:last-child {
+        display: none;
+    }
+
+    .lg-brand .lg-garis {
+        margin-top: 28px !important;
+    }
+
+    .lg-brand .lg-judul {
+        margin-top: 18px !important;
+    }
+
+    .lg-brand .lg-desk {
+        margin-top: 16px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .lg-card {
+        border-radius: 18px;
+    }
+
+    .lg-brand {
+        padding: 26px 22px !important;
+    }
+
+    .lg-logo img {
+        height: 72px !important;
+    }
+
+    .lg-judul {
+        font-size: 28px !important;
+    }
+
+    .lg-desk {
+        font-size: 13.5px;
+    }
+
+    .lg-form {
+        padding: 28px 22px 24px !important;
+    }
+
+    .lg-title {
+        font-size: 23px;
+    }
+
+    .lg-baris {
+        flex-wrap: wrap;
+    }
+}
+
+/* ---------- Sidebar di HP: latar gelap di belakangnya ---------- */
+.ra-sb-latar {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(2, 30, 18, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+}
+
+@media (max-width: 1024px) {
+    .ra-sb-latar.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .pc-sidebar {
+        box-shadow: 0 0 40px rgba(0, 0, 0, .25);
+    }
+}
+
+/* isi sel yang dibungkus skrip: bertumpuk rata kanan */
+.ra-sel > * + * {
+    margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+    .ra-tabel-hp td.ra-sel-kosong {
+        display: none;
+    }
+
+    .ra-tabel-hp .ra-sel {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+    }
+}

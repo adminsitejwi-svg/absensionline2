@@ -1,0 +1,1723 @@
+/* =====================================================================
+ *  TEMA "RUANG ADMIN" untuk semua halaman setelah login
+ *  (referensi: https://themewagon.github.io/ruang-admin/)
+ *
+ *  File ini hanya MENIMPA tampilan (warna, font, bayangan, sudut).
+ *  Struktur HTML, fitur & JavaScript tiap halaman tidak diubah.
+ *  Dimuat lewat app/Views/partials/theme.php, setelah CSS halaman.
+ *
+ *  Mode terang/gelap (tombol 🌙/☀️, diatur ruang.js):
+ *  - sidebar mengikuti mode: class "ra-sb-dark" pada <html> = sidebar gelap;
+ *  - isi halaman (class "dark") KEBALIKAN sidebar: mode terang = isi gelap,
+ *    mode gelap = isi terang;
+ *  - halaman login (<html data-ra-tema="penuh">) ikut mode seluruhnya.
+ * ===================================================================== */
+
+:root {
+    --ra-primary: #0f8b51;
+    --ra-primary-dark: #127c4a;
+    --ra-primary-soft: #eefdf6;
+    --ra-body: #f8fcfa;
+    --ra-card: #ffffff;
+    --ra-text: #5a5c69;
+    --ra-heading: #3a4540;
+    --ra-muted: #858796;
+    --ra-border: #e3f0ea;
+    --ra-thead: #eaf4ef;
+    --ra-hover: #f8fcfa;
+    --ra-sidebar: #ffffff;
+    --ra-sidebar-text: #6e707e;
+    --ra-sidebar-heading: #b7ccc2;
+    --ra-input: #ffffff;
+    --ra-shadow: 0 .125rem .25rem 0 rgba(58, 69, 64, .2);
+    --ra-shadow-lg: 0 .15rem 1.75rem 0 rgba(58, 69, 64, .15);
+}
+
+/* dark mode mengikuti warna navy sidebar */
+html.dark {
+    --ra-primary: #07874b;
+    --ra-primary-dark: #078148;
+    --ra-primary-soft: rgba(7, 135, 75, .16);
+    --ra-body: #07301d;
+    --ra-card: #0d4229;
+    --ra-text: #bce6d2;
+    --ra-heading: #eafff5;
+    --ra-muted: #84c0a4;
+    --ra-border: #1c5c3e;
+    --ra-thead: #114f32;
+    --ra-hover: #135a39;
+    --ra-sidebar: #0b452a;
+    --ra-sidebar-text: #c9eedd;
+    --ra-sidebar-heading: #7fc7a5;
+    --ra-input: #0a3823;
+    --ra-shadow: 0 .125rem .35rem 0 rgba(0, 0, 0, .4);
+    --ra-shadow-lg: 0 .15rem 1.75rem 0 rgba(0, 0, 0, .5);
+    color-scheme: dark;
+}
+
+/* ---------- Palet navy sidebar + topbar (sama di mode terang & gelap) ---------- */
+:root {
+    --nv-bg-1: #0b452a;
+    --nv-bg-2: #083a23;
+    --nv-bg-3: #06301c;
+    --nv-line: rgba(26, 125, 79, .16);
+    --nv-text: #c9eedd;
+    --nv-muted: #7fc7a5;
+    --nv-hover: rgba(7, 135, 75, .14);
+    --nv-active-1: #078148;
+    --nv-active-2: #07874b;
+}
+
+/* sidebar mode gelap: warna gelap hanya berlaku di dalam sidebar, isi halaman tetap terang.
+   Variabel --nv-* diulang di sini karena mode terang (html:not(.dark)) menimpanya untuk topbar. */
+html.ra-sb-dark #sidebar {
+    --nv-line: rgba(26, 125, 79, .16);
+    --nv-text: #c9eedd;
+    --nv-muted: #7fc7a5;
+    --nv-hover: rgba(7, 135, 75, .14);
+    --ra-primary: #07874b;
+    --ra-primary-dark: #078148;
+    --ra-primary-soft: rgba(7, 135, 75, .16);
+    --ra-body: #07301d;
+    --ra-card: #0d4229;
+    --ra-text: #bce6d2;
+    --ra-heading: #eafff5;
+    --ra-muted: #84c0a4;
+    --ra-border: #1c5c3e;
+    --ra-thead: #114f32;
+    --ra-hover: #135a39;
+    --ra-sidebar: #0b452a;
+    --ra-sidebar-text: #c9eedd;
+    --ra-sidebar-heading: #7fc7a5;
+    --ra-input: #0a3823;
+    color-scheme: dark;
+}
+
+/* sidebar mode terang: variabel terang hanya di dalam sidebar,
+   karena isi halaman (html.dark) memakai variabel gelap */
+html:not(.ra-sb-dark) #sidebar {
+    --nv-line: #e8f5ef;
+    --nv-text: #3b5448;
+    --nv-muted: #8aad9d;
+    --nv-hover: #eefff7;
+    --ra-primary: #0f8b51;
+    --ra-primary-dark: #127c4a;
+    --ra-primary-soft: #eefdf6;
+    --ra-body: #f8fcfa;
+    --ra-card: #ffffff;
+    --ra-text: #5a5c69;
+    --ra-heading: #3a4540;
+    --ra-muted: #858796;
+    --ra-border: #e3f0ea;
+    --ra-thead: #eaf4ef;
+    --ra-hover: #f8fcfa;
+    --ra-sidebar: #ffffff;
+    --ra-sidebar-text: #6e707e;
+    --ra-sidebar-heading: #b7ccc2;
+    --ra-input: #ffffff;
+    color-scheme: light;
+}
+
+/* ---------- Dasar ---------- */
+body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    background: var(--ra-body) !important;
+    color: var(--ra-text) !important;
+    font-size: .95rem;
+}
+
+.font-sans {
+    font-family: 'Nunito', sans-serif !important;
+}
+
+a {
+    transition: color .15s ease, background-color .15s ease;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c5d6ce !important;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+    background: #236b49 !important;
+}
+
+/* Jalur scrollbar halaman: 74px teratas (setinggi topbar) diberi warna topbar,
+   agar pojok kanan topbar tidak kosong saat halaman di-scroll */
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+    background: linear-gradient(to bottom, var(--nv-bg-2) 0, var(--nv-bg-2) 74px, var(--ra-body) 74px) !important;
+}
+
+/* ---------- Sidebar navy (referensi: refensi sidebar.jpg) ----------
+   Warna sama di mode terang & gelap. Logo, ikon judul kelompok dan
+   ikon menu berwarna ditambahkan oleh ruang.js. */
+#sidebar.pc-sidebar {
+    background:
+        radial-gradient(120% 45% at 0% 100%, rgba(10, 112, 65, .32) 0%, rgba(10, 112, 65, 0) 60%),
+        radial-gradient(80% 30% at 100% 0%, rgba(7, 130, 73, .10) 0%, rgba(7, 130, 73, 0) 70%),
+        linear-gradient(180deg, var(--nv-bg-1) 0%, var(--nv-bg-2) 45%, var(--nv-bg-3) 100%) !important;
+    color: var(--nv-text) !important;
+    border-right: 1px solid var(--nv-line);
+    box-shadow: 4px 0 24px rgba(3, 30, 17, .35);
+}
+
+/* pola jaringan samar di bagian bawah */
+#sidebar.pc-sidebar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 340px;
+    pointer-events: none;
+    opacity: .55;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='264' height='340' viewBox='0 0 264 340'%3E%3Cg stroke='%233d7bff' stroke-opacity='.35' stroke-width='.8' fill='none'%3E%3Cpath d='M0 250 C60 210 110 290 170 245 S240 200 264 225'/%3E%3Cpath d='M0 280 C70 240 120 320 180 270 S245 235 264 255' stroke-opacity='.22'/%3E%3Cpath d='M20 120 L70 160 L130 135 L190 180 L245 150'/%3E%3Cpath d='M70 160 L95 215 L150 205 L190 180'/%3E%3Cpath d='M130 135 L150 205'/%3E%3C/g%3E%3Cg fill='%2360a5fa' fill-opacity='.55'%3E%3Ccircle cx='20' cy='120' r='1.8'/%3E%3Ccircle cx='70' cy='160' r='2.2'/%3E%3Ccircle cx='130' cy='135' r='1.8'/%3E%3Ccircle cx='190' cy='180' r='2.4'/%3E%3Ccircle cx='245' cy='150' r='1.8'/%3E%3Ccircle cx='95' cy='215' r='1.6'/%3E%3Ccircle cx='150' cy='205' r='2'/%3E%3C/g%3E%3C/svg%3E") no-repeat center bottom / 100% auto;
+}
+
+/* isi sidebar di atas pola (alert flash .fixed tidak disentuh) */
+#sidebar.pc-sidebar>div:not(.fixed) {
+    position: relative;
+    z-index: 1;
+}
+
+/* ----- brand ----- */
+#sidebar.pc-sidebar>div:first-child {
+    height: auto !important;
+    min-height: 74px;
+    padding: 6px 14px 6px 16px !important;
+    gap: 10px;
+    background: transparent;
+}
+
+#sidebar.pc-sidebar>div:first-child>a {
+    flex: 1;
+    min-width: 0;
+    gap: 10px !important;
+    font-size: inherit !important;
+}
+
+/* judul website tidak diberi efek hover/sentuh (blok putih) */
+#sidebar.pc-sidebar>div:first-child a,
+#sidebar.pc-sidebar>div:first-child a:hover,
+#sidebar.pc-sidebar>div:first-child a:focus,
+#sidebar.pc-sidebar>div:first-child a:active {
+    background: transparent !important;
+    color: #fff !important;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#sidebar.pc-sidebar .brand-text {
+    color: #fff !important;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+/* Logo: ukuran kotak tetap, gambar menyesuaikan (aman untuk logo kotak maupun lebar) */
+.ra-logo {
+    flex: 0 0 auto;
+    width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+}
+
+.ra-logo img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+    }
+    
+    /* teks logo berwarna navy: diberi pendar terang agar tetap terbaca di sidebar gelap */
+    html.ra-sb-dark .ra-logo img {
+        filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px rgba(255, 255, 255, .9)) drop-shadow(0 0 7px rgba(255, 255, 255, .4));
+}
+
+.ra-brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.ra-brand small {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b9e6d1;
+}
+
+.ra-brand b {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: .01em;
+    white-space: nowrap;
+}
+
+/* ----- judul kelompok menu: ikon + teks + garis ----- */
+#sidebar.pc-sidebar li[class*="uppercase"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--nv-muted) !important;
+    font-weight: 800 !important;
+    letter-spacing: .1em !important;
+    font-size: 10.5px !important;
+    padding: 14px 18px 6px !important;
+    border-top: 0;
+    margin-top: 0;
+}
+
+#sidebar.pc-sidebar li[class*="uppercase"]::after {
+    content: "";
+    flex: 1;
+    /* pakai border, bukan height: saat browser di-zoom garis 1px bisa hilang di sebagian judul */
+    border-top: 1px solid;
+    border-image: linear-gradient(90deg, rgba(26, 125, 79, .45), rgba(26, 125, 79, 0)) 1;
+}
+
+#sidebar.pc-sidebar li[class*="uppercase"] .ra-sec-ic {
+    font-size: 16px;
+    color: #297954;
+    letter-spacing: 0;
+}
+
+/* ----- link menu ----- */
+#sidebar.pc-sidebar a {
+    color: var(--nv-text) !important;
+}
+
+/* jarak antar menu lewat padding li (margin link tidak collapse bila ada submenu) */
+#sidebar.pc-sidebar li:has(> .pc-link) {
+    padding: 2px 0;
+}
+
+#sidebar.pc-sidebar .pc-link {
+    position: relative;
+    font-weight: 600;
+    font-size: 14px !important;
+    margin: 0 12px;
+    padding: 8px 12px 8px 14px !important;
+    gap: 14px !important;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+#sidebar.pc-sidebar .pc-link>span:not(.pc-micon) {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#sidebar.pc-sidebar .pc-link .pc-micon {
+    width: 22px !important;
+    display: inline-flex;
+    justify-content: center;
+    font-size: 18px;
+    color: #297954;
+}
+
+#sidebar.pc-sidebar .pc-link .pc-micon i {
+    font-size: 18px;
+}
+
+#sidebar.pc-sidebar .pc-link .arrow {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    font-size: 15px;
+    color: #6fb594 !important;
+}
+
+#sidebar.pc-sidebar a:hover,
+#sidebar.pc-sidebar .pc-link:hover {
+    color: #fff !important;
+    background: var(--nv-hover);
+}
+
+#sidebar.pc-sidebar .pc-link:hover .arrow {
+    color: #c9eedd !important;
+}
+
+#sidebar.pc-sidebar .pc-link.active {
+    color: #fff !important;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--nv-active-1) 0%, var(--nv-active-2) 100%);
+    border-color: rgba(9, 172, 96, .35);
+    box-shadow: 0 6px 18px rgba(7, 129, 72, .45), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+#sidebar.pc-sidebar .pc-link.active .pc-micon,
+#sidebar.pc-sidebar .pc-link.active .pc-micon i,
+#sidebar.pc-sidebar .pc-link.active .arrow {
+    color: #fff !important;
+}
+
+/* submenu: panel transparan di atas navy
+   (tertutup: max-height 0 dari CSS halaman, jadi panelnya baru tampil saat .open) */
+#sidebar.pc-sidebar .submenu {
+    background: transparent !important;
+    border-radius: 10px;
+    margin: 0 14px;
+    transition: all .3s ease;
+}
+
+#sidebar.pc-sidebar .submenu.open {
+    background: rgba(255, 255, 255, .035) !important;
+    border: 1px solid var(--nv-line);
+    margin: 4px 14px 8px;
+    padding: 6px 0;
+}
+
+#sidebar.pc-sidebar .submenu a {
+    position: relative;
+    padding-left: 40px !important;
+    margin: 1px 6px;
+    border-radius: 8px;
+    color: #b9e6d1 !important;
+    font-size: 13px;
+}
+
+#sidebar.pc-sidebar .submenu a::before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: #4a9270;
+}
+
+#sidebar.pc-sidebar .submenu a:hover,
+#sidebar.pc-sidebar .submenu a.ra-current {
+    background: rgba(7, 135, 75, .16) !important;
+    color: #fff !important;
+}
+
+#sidebar.pc-sidebar .submenu a:hover::before,
+#sidebar.pc-sidebar .submenu a.ra-current::before {
+    background: #089453;
+    box-shadow: 0 0 6px rgba(8, 148, 83, .9);
+}
+
+/* scrollbar menu */
+#sidebar.pc-sidebar ::-webkit-scrollbar {
+    width: 5px;
+}
+
+#sidebar.pc-sidebar ::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+#sidebar.pc-sidebar ::-webkit-scrollbar-thumb {
+    background: rgba(26, 125, 79, .28) !important;
+    border-radius: 4px;
+}
+
+/* ---------- Topbar navy (menyatu dengan sidebar) ---------- */
+.pc-header {
+    background: var(--nv-bg-2) !important;
+    background-image: linear-gradient(90deg, var(--nv-bg-2) 0%, var(--nv-bg-1) 100%) !important;
+    border-bottom: 1px solid var(--nv-line);
+    box-shadow: 0 4px 20px rgba(3, 30, 17, .25) !important;
+    color: #fff;
+}
+
+.pc-header .head-link {
+    color: #c9eedd !important;
+    border-radius: 10px !important;
+}
+
+.pc-header .head-link:hover {
+    color: #fff !important;
+    background: var(--nv-hover) !important;
+}
+
+/* dropdown user di topbar tetap putih dengan teks gelap */
+.pc-header .dropdown-menu {
+    color: var(--ra-heading);
+    background: var(--ra-card) !important;
+    border-color: var(--ra-border) !important;
+    box-shadow: var(--ra-shadow-lg) !important;
+}
+
+.pc-header .dropdown-menu>div:first-child {
+    background: linear-gradient(90deg, var(--nv-active-1), var(--nv-active-2)) !important;
+}
+
+/* ---------- Konten ---------- */
+.pc-container {
+    background: var(--ra-body);
+}
+
+/* judul halaman (mis. "History Report") */
+.pc-container h5.font-medium.text-lg,
+.pc-container h4.font-semibold,
+.pc-container h5.font-semibold.text-lg {
+    color: var(--ra-heading) !important;
+    font-size: 1.55rem !important;
+    font-weight: 400 !important;
+}
+
+.card {
+    background: var(--ra-card) !important;
+    border: 1px solid var(--ra-border) !important;
+    border-radius: .35rem !important;
+    box-shadow: var(--ra-shadow) !important;
+    color: var(--ra-text) !important;
+}
+
+/* ---------- Warna utama (biru RuangAdmin) ---------- */
+.bg-primary-500,
+.bg-blue-600,
+.bg-blue-500 {
+    background-color: var(--ra-primary) !important;
+}
+
+.hover\:bg-primary-600:hover,
+.hover\:bg-blue-700:hover,
+.hover\:bg-blue-600:hover {
+    background-color: var(--ra-primary-dark) !important;
+}
+
+.text-primary-500,
+.text-primary-600,
+.text-blue-500,
+.text-blue-600,
+.hover\:text-primary-500:hover {
+    color: var(--ra-primary) !important;
+}
+
+.border-primary-500,
+.border-blue-500 {
+    border-color: var(--ra-primary) !important;
+}
+
+.bg-blue-100,
+.bg-primary-50,
+.hover\:bg-primary-50:hover {
+    background-color: var(--ra-primary-soft) !important;
+}
+
+.text-blue-700 {
+    color: var(--ra-primary-dark) !important;
+}
+
+.focus\:ring-blue-500:focus,
+.focus\:ring-primary-100:focus {
+    --tw-ring-color: rgba(15, 139, 81, .35) !important;
+}
+
+/* tombol di dalam konten sedikit lebih tegas seperti Bootstrap */
+.pc-container button[class*="bg-blue-6"],
+.pc-container a[class*="bg-blue-6"] {
+    box-shadow: 0 .125rem .25rem 0 rgba(15, 139, 81, .35);
+}
+
+/* ---------- Form ---------- */
+.pc-container input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.pc-container select,
+.pc-container textarea,
+[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[id$="Modal"] select,
+[id$="Modal"] textarea {
+    background-color: var(--ra-input);
+    border-color: #d1e2da;
+    color: var(--ra-heading);
+}
+
+html.dark .pc-container input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.dark .pc-container select,
+html.dark .pc-container textarea,
+html.dark [id$="Modal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.dark [id$="Modal"] select,
+html.dark [id$="Modal"] textarea {
+    border-color: var(--ra-border) !important;
+}
+
+.pc-container input:focus,
+.pc-container select:focus,
+.pc-container textarea:focus,
+[id$="Modal"] input:focus,
+[id$="Modal"] select:focus,
+[id$="Modal"] textarea:focus {
+    outline: none;
+    border-color: #a7f6d1 !important;
+    box-shadow: 0 0 0 .2rem rgba(15, 139, 81, .25);
+}
+
+/* ---------- DataTables ---------- */
+table.dataTable thead th,
+table.dataTable thead td {
+    background: var(--ra-thead) !important;
+    color: var(--ra-text) !important;
+    font-weight: 800 !important;
+    border-bottom: 1px solid var(--ra-border) !important;
+}
+
+table.dataTable tbody td {
+    color: var(--ra-text) !important;
+    border-bottom-color: var(--ra-border) !important;
+}
+
+table.dataTable tbody tr {
+    background: transparent !important;
+}
+
+table.dataTable tbody tr:hover {
+    background: var(--ra-hover) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--ra-primary) !important;
+    border-color: var(--ra-primary) !important;
+    color: #fff !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--ra-muted) !important;
+}
+
+/* ---------- Pop up (modal Tailwind) ---------- */
+[id$="Modal"]>div {
+    border-radius: .5rem !important;
+}
+
+/* =====================================================================
+ *  DARK MODE — menimpa kelas terang yang tidak punya varian dark:
+ * ===================================================================== */
+html.dark .bg-white {
+    background-color: var(--ra-card) !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-100:hover {
+    background-color: var(--ra-hover) !important;
+}
+
+html.dark .bg-gray-200 {
+    background-color: #1a5a3c !important;
+}
+
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+    color: var(--ra-heading) !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+    color: var(--ra-muted) !important;
+}
+
+html.dark .border,
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark hr {
+    border-color: var(--ra-border) !important;
+}
+
+html.dark .bg-red-50 {
+    background-color: rgba(239, 68, 68, .12) !important;
+}
+
+html.dark .bg-green-50 {
+    background-color: rgba(34, 197, 94, .12) !important;
+}
+
+html.dark .bg-yellow-50,
+html.dark .bg-amber-50 {
+    background-color: rgba(245, 158, 11, .12) !important;
+}
+
+html.dark .bg-blue-50 {
+    background-color: rgba(7, 130, 73, .12) !important;
+}
+
+html.dark .badge-paid {
+    background: rgba(26, 174, 111, .18) !important;
+}
+
+html.dark .badge-pending {
+    background: rgba(216, 154, 22, .18) !important;
+}
+
+html.dark .badge-due {
+    background: rgba(255, 0, 0, .16) !important;
+    color: #ff7b7b !important;
+}
+
+html.dark .badge-service {
+    background: rgba(11, 94, 56, .2) !important;
+    color: #089c57 !important;
+}
+
+/* ikon kartu rekap (History Report) */
+html.dark .grup-icon {
+    background: var(--ra-primary-soft) !important;
+}
+
+html.dark .rekap-red {
+    background: rgba(239, 68, 68, .16) !important;
+}
+
+html.dark .rekap-amber {
+    background: rgba(245, 158, 11, .16) !important;
+}
+
+html.dark .rekap-blue {
+    background: rgba(7, 130, 73, .16) !important;
+}
+
+html.dark .rekap-green {
+    background: rgba(34, 197, 94, .16) !important;
+}
+
+/* DataTables kontrol */
+html.dark .dataTables_wrapper .dataTables_length select,
+html.dark .dataTables_wrapper .dataTables_filter input,
+html.dark .custom-search input,
+html.dark div.dt-buttons .dt-button,
+html.dark div.dt-button-collection {
+    background: var(--ra-input) !important;
+    color: var(--ra-text) !important;
+    border-color: var(--ra-border) !important;
+}
+
+html.dark div.dt-button-collection button.dt-button {
+    color: var(--ra-text) !important;
+}
+
+html.dark .dataTables_wrapper .dataTables_paginate .paginate_button:not(.current) {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+/* SweetAlert2 */
+html.dark .swal2-popup {
+    background: var(--ra-card) !important;
+    color: var(--ra-text) !important;
+}
+
+html.dark .swal2-title,
+html.dark .swal2-html-container {
+    color: var(--ra-heading) !important;
+}
+
+/* input tanggal/jam: ikon kalender terlihat di mode gelap */
+html.dark input[type="date"]::-webkit-calendar-picker-indicator,
+html.dark input[type="time"]::-webkit-calendar-picker-indicator,
+html.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(.8);
+}
+
+/* ---------- Kartu statistik Beranda (gaya RuangAdmin) ---------- */
+.stat-card {
+    border-left: .25rem solid var(--ra-primary) !important;
+}
+
+.stat-card-green {
+    border-left-color: #66bb6a !important;
+}
+
+.stat-label {
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ra-primary);
+    margin-bottom: .35rem;
+}
+
+.stat-card-green .stat-label {
+    color: #4caf50;
+}
+
+.stat-value {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--ra-heading);
+    line-height: 1.1;
+}
+
+.stat-note {
+    font-size: .8rem;
+    color: var(--ra-muted);
+    margin-top: .35rem;
+}
+
+.stat-icon {
+    font-size: 2.6rem;
+    color: #ddebe4;
+}
+
+html.dark .stat-icon {
+    color: #1f6645;
+}
+
+/* ---------- Kartu form Register & Reset Password ---------- */
+.auth-card {
+    padding: 2.25rem !important;
+    box-shadow: var(--ra-shadow-lg) !important;
+}
+
+.auth-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--ra-primary-soft);
+    color: var(--ra-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+
+.auth-card label {
+    font-size: .875rem;
+    font-weight: 700 !important;
+    color: var(--ra-heading);
+}
+
+.auth-card input {
+    padding-top: .75rem !important;
+    padding-bottom: .75rem !important;
+    border-radius: .5rem !important;
+}
+
+.auth-card button[type="submit"] {
+    font-weight: 700;
+    box-shadow: 0 .25rem .75rem rgba(15, 139, 81, .35);
+}
+
+/* ---------- Tombol dark mode ---------- */
+.ra-theme-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #c9eedd;
+    cursor: pointer;
+}
+
+.ra-theme-toggle:hover {
+    color: #fff;
+    background: var(--nv-hover);
+}
+
+/* versi melayang (halaman tanpa topbar, mis. login) */
+.ra-theme-toggle.floating {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 2000;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--ra-primary);
+    box-shadow: var(--ra-shadow-lg);
+}
+
+.ra-theme-toggle.floating:hover {
+    background: var(--ra-primary-dark);
+}
+
+/* ---------- Tanggal & jam WIB di topbar (ditambahkan ruang.js) ---------- */
+.ra-clock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 8px;
+    padding: 6px 14px 6px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid var(--nv-line);
+    line-height: 1.2;
+}
+
+.ra-clock>i {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: #09aa5f;
+    background: rgba(7, 135, 75, .16);
+}
+
+.ra-clock b {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.ra-clock span {
+    display: block;
+    font-size: 11.5px;
+    color: #327656;
+}
+
+/* layar kecil: cukup jam saja */
+@media (max-width: 640px) {
+    .ra-clock {
+        padding: 6px 10px;
+    }
+
+        .ra-clock>i,
+    .ra-clock b {
+        display: none;
+    }
+}
+
+/* ---------- Tombol logout di topbar (pengganti pop up user, ditambahkan ruang.js) ---------- */
+.pc-header .ra-logout {
+    font-size: 21px;
+    border-radius: 10px !important;
+}
+
+.pc-header .ra-logout:hover {
+    color: #fff !important;
+    background: rgba(239, 68, 68, .85) !important;
+}
+
+/* ---------- Anti kedip saat reload ----------
+   html.ra-loading dipasang ruang.js di <head> dan dilepas setelah sidebar/topbar baru terpasang.
+   visibility (bukan display) agar ukuran tetap & layout tidak bergeser. */
+html.ra-loading #sidebar.pc-sidebar>div:first-child>a,
+html.ra-loading #sidebar.pc-sidebar li[class*="uppercase"],
+html.ra-loading #sidebar.pc-sidebar .pc-micon,
+html.ra-loading .pc-header ul.ml-auto {
+    visibility: hidden;
+}
+
+/* ---------- Layar "Memuat halaman" ----------
+   html.ra-pageload dipasang ruang.js di <head> (dan saat pindah halaman), dilepas setelah window load.
+   Memakai body::before (latar + teks) dan body::after (spinner) agar tampil sebelum isi <body> ada. */
+@keyframes raSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+html.ra-pageload body::before {
+    content: "Memuat halaman…";
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 96px;
+    font: 700 15px/1.2 Nunito, system-ui, sans-serif;
+    letter-spacing: .02em;
+    color: var(--ra-text, #1e3b2d);
+    text-shadow: 0 1px 8px var(--ra-body);
+    /* tanpa latar warna: halaman di belakang hanya diburamkan */
+    background: transparent;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: opacity .6s cubic-bezier(.4, 0, .2, 1);
+}
+
+html.ra-pageload body::after {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 99999;
+    width: 52px;
+    height: 52px;
+    margin: -46px 0 0 -26px;
+    border-radius: 50%;
+    border: 4px solid var(--ra-primary-soft);
+    border-top-color: var(--ra-primary);
+    border-right-color: var(--ra-primary);
+    animation: raSpin .8s linear infinite;
+    transition: opacity .6s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* saat pindah halaman: layar loading muncul memudar, tidak mendadak */
+@keyframes raLoaderIn {
+    from {
+        opacity: 0;
+    }
+}
+
+html.ra-pageload-leave body::before {
+    animation: raLoaderIn .35s cubic-bezier(.4, 0, .2, 1) backwards;
+}
+
+html.ra-pageload-leave body::after {
+    animation: raLoaderIn .35s cubic-bezier(.4, 0, .2, 1) backwards, raSpin .8s linear infinite;
+}
+
+/* memudar sebelum dilepas */
+html.ra-pageload.ra-pageload-out body::before,
+html.ra-pageload.ra-pageload-out body::after {
+    opacity: 0;
+    animation-play-state: paused;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.ra-pageload body::after {
+        animation-duration: 2s;
+    }
+}
+
+/* ---------- Efek halus di semua halaman ---------- */
+/* scroll halus (link #bagian, tombol "ke atas", dll.) */
+html {
+    scroll-behavior: smooth;
+}
+
+/* isi halaman masuk pelan setelah layar "Memuat halaman" hilang
+   (fill-mode backwards: transform dilepas setelah selesai, jadi modal/elemen fixed tidak terganggu) */
+@keyframes raContentIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.pc-container>* {
+    animation: raContentIn .9s cubic-bezier(.16, 1, .3, 1) backwards;
+}
+
+.pc-container> :nth-child(2) {
+    animation-delay: .1s;
+}
+
+.pc-container> :nth-child(n+3) {
+    animation-delay: .2s;
+}
+
+html.ra-pageload:not(.ra-pageload-out) .pc-container>* {
+    animation-play-state: paused;
+}
+
+/* pop up (form Tambah / Edit / View): latar memudar, kotak muncul membesar pelan.
+   .ra-modal dipasang ruang.js; .ra-modal-out = animasi saat ditutup */
+@keyframes raModalBgIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes raModalBoxIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(.96);
+    }
+}
+
+@keyframes raModalBgOut {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes raModalBoxOut {
+    to {
+        opacity: 0;
+        transform: translateY(10px) scale(.97);
+    }
+}
+
+.ra-modal {
+    animation: raModalBgIn .25s cubic-bezier(.4, 0, .2, 1);
+}
+
+.ra-modal> :first-child {
+    animation: raModalBoxIn .4s cubic-bezier(.16, 1, .3, 1);
+}
+
+.ra-modal.ra-modal-out {
+    display: flex !important;
+    pointer-events: none;
+    animation: raModalBgOut .22s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+.ra-modal.ra-modal-out> :first-child {
+    animation: raModalBoxOut .22s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+/* hover/fokus halus untuk link, tombol & input (:where = tidak mengalahkan class transition bawaan) */
+:where(a, button, .btn, input, select, textarea) {
+    transition: color .25s cubic-bezier(.4, 0, .2, 1), background-color .25s cubic-bezier(.4, 0, .2, 1), border-color .25s cubic-bezier(.4, 0, .2, 1), box-shadow .25s cubic-bezier(.4, 0, .2, 1), opacity .25s cubic-bezier(.4, 0, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+        .pc-container>*,
+    .ra-modal,
+        .ra-modal> :first-child {
+        animation: none !important;
+    }
+}
+
+/* =====================================================================
+ *  SIDEBAR & TOPBAR MODE TERANG: putih
+ *  (mode gelap tetap navy, memakai aturan di atas)
+ * ===================================================================== */
+html:not(.dark) {
+    --nv-line: #e8f5ef;
+    --nv-text: #3b5448;
+    --nv-muted: #8aad9d;
+    --nv-hover: #eefff7;
+}
+
+/* ----- sidebar ----- */
+html:not(.ra-sb-dark) #sidebar.pc-sidebar {
+    background: #ffffff !important;
+    color: var(--nv-text) !important;
+    border-right: 1px solid #e8f5ef;
+    box-shadow: 4px 0 24px rgba(31, 68, 51, .06);
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar::before {
+    opacity: .18;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar>div:first-child a,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar>div:first-child a:hover,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar>div:first-child a:focus,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar>div:first-child a:active,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .brand-text,
+html:not(.ra-sb-dark) .ra-brand b {
+    color: #1f4433 !important;
+}
+
+html:not(.ra-sb-dark) .ra-brand small {
+    color: #8aad9d;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar li[class*="uppercase"] {
+    color: #9abdad !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar li[class*="uppercase"]::after {
+    border-image: linear-gradient(90deg, #e3f2eb, rgba(227, 242, 235, 0)) 1;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar li[class*="uppercase"] .ra-sec-ic {
+    color: #9abdad;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar a {
+    color: #3b5448 !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link .arrow {
+    color: #9abdad !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar a:hover,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link:hover {
+    color: #078148 !important;
+    background: #eefff7;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link:hover .arrow {
+    color: #078148 !important;
+}
+
+/* menu aktif tetap pil biru dengan teks putih */
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active:hover {
+    color: #fff !important;
+    background: linear-gradient(90deg, var(--nv-active-1) 0%, var(--nv-active-2) 100%);
+    box-shadow: 0 6px 16px rgba(7, 129, 72, .3), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu.open {
+    background: #f6fdfa !important;
+    border-color: #e8f5ef;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a {
+    color: #557a69 !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a::before {
+    background: #c3dbd0;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a:hover,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a.ra-current {
+    background: #e8fff4 !important;
+    color: #078148 !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a:hover::before,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a.ra-current::before {
+    background: #078148;
+    box-shadow: none;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar ::-webkit-scrollbar-thumb {
+    background: #d5e7df !important;
+}
+
+/* ----- topbar ----- */
+html:not(.dark) .pc-header {
+    background: #ffffff !important;
+    background-image: none !important;
+    border-bottom: 1px solid #e8f5ef;
+    box-shadow: 0 4px 20px rgba(31, 68, 51, .06) !important;
+    color: #1f4433;
+}
+
+html:not(.dark) .pc-header .head-link,
+html:not(.dark) .ra-theme-toggle:not(.floating) {
+    color: #557a69 !important;
+}
+
+html:not(.dark) .pc-header .head-link:hover,
+html:not(.dark) .ra-theme-toggle:not(.floating):hover {
+    color: #078148 !important;
+    background: #eefff7 !important;
+}
+
+html:not(.dark) .pc-header .ra-logout:hover {
+    color: #fff !important;
+    background: rgba(239, 68, 68, .9) !important;
+}
+
+html:not(.dark) .ra-clock {
+    background: #f6fdfa;
+    border-color: #e8f5ef;
+}
+
+html:not(.dark) .ra-clock>i {
+    color: #078148;
+    background: #e8fff4;
+}
+
+html:not(.dark) .ra-clock b {
+    color: #1f4433;
+}
+
+html:not(.dark) .ra-clock span {
+    color: #8aad9d;
+}
+
+/* jalur scrollbar halaman di samping topbar ikut putih */
+html:not(.dark)::-webkit-scrollbar-track,
+html:not(.dark) body::-webkit-scrollbar-track {
+    background: linear-gradient(to bottom, #ffffff 0, #ffffff 74px, var(--ra-body) 74px) !important;
+}
+/* ---------- Menu sidebar: ikon dalam kotak + judul + teks kecil ----------
+   Referensi: public/d/fitur efek sidebar saat user berada di halamannya.jpg (halaman aktif)
+   dan public/d/tampilan dropdown all noc, jadwal noc, report noc.jpg (dropdown terbuka).
+   Ikon & teks kecil dipasang ruang.js; kelas .ra-open juga dari ruang.js. */
+#sidebar.ra-no-anim,
+#sidebar.ra-no-anim *,
+#sidebar.ra-no-anim *::before {
+    transition: none !important;
+    animation: none !important;
+}
+
+#sidebar.pc-sidebar .pc-link {
+    isolation: isolate;
+    margin: 0 10px;
+    padding: 8px 10px 8px 12px !important;
+    gap: 12px !important;
+    font-weight: 700;
+    /* warna tidak diberi transisi panjang agar ganti tema terang/gelap tetap langsung */
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+#sidebar.pc-sidebar .pc-link>span:not(.pc-micon) {
+    line-height: 1.25;
+}
+
+/* latar kartu ada di lapisan sendiri agar bisa memudar (gradient tidak bisa ditransisikan) */
+#sidebar.pc-sidebar .pc-link::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(135deg, #146b42 0%, #0d482c 100%);
+    box-shadow: inset 3px 0 0 #078249, 0 0 14px rgba(7, 130, 73, .18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+#sidebar.pc-sidebar .pc-link.active::before {
+    opacity: 1;
+}
+
+#sidebar.pc-sidebar .pc-link .pc-micon {
+    flex: 0 0 auto;
+    align-items: center;
+    width: 34px !important;
+    height: 34px;
+    border: 1px solid rgba(44, 119, 84, .28);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .04);
+    color: #c9eedd !important;
+    transition: box-shadow .3s ease;
+}
+
+#sidebar.pc-sidebar .pc-link .pc-micon i {
+    font-size: 19px;
+    color: inherit !important;
+}
+
+.ra-sub {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #2f6e51;
+}
+
+/* panah dropdown dalam kotak: tertutup ke bawah, terbuka ke atas */
+#sidebar.pc-sidebar .pc-link .arrow {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border: 1px solid rgba(44, 119, 84, .28);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .04);
+    color: #c9eedd !important;
+    transform: rotate(90deg);
+    transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-open>.pc-link .arrow {
+    transform: rotate(-90deg);
+}
+
+/* halaman aktif: kartu dengan garis biru menyala di kiri */
+#sidebar.pc-sidebar .pc-link.active,
+#sidebar.pc-sidebar .pc-link.active:hover {
+    color: #fff !important;
+    background: transparent;
+    border-color: rgba(7, 130, 73, .35);
+    box-shadow: none;
+}
+
+#sidebar.pc-sidebar .pc-link.active .pc-micon {
+    border-color: rgba(7, 130, 73, .55);
+    background: rgba(7, 130, 73, .12);
+    box-shadow: 0 0 10px rgba(7, 130, 73, .25);
+    color: #08a15a !important;
+}
+
+/* ikon mengikuti warna kotaknya (aturan lama memaksa putih pada menu aktif) */
+#sidebar.pc-sidebar .pc-link.active .pc-micon i {
+    color: inherit !important;
+}
+
+#sidebar.pc-sidebar .pc-link.active .arrow,
+#sidebar.pc-sidebar .hasmenu.ra-open>.pc-link .arrow {
+    border-color: rgba(7, 130, 73, .45);
+    background: rgba(7, 130, 73, .1);
+    color: #08a15a !important;
+}
+
+/* submenu */
+#sidebar.pc-sidebar .hasmenu>.submenu {
+    transition: max-height .6s cubic-bezier(.22, 1, .36, 1), margin .6s cubic-bezier(.22, 1, .36, 1), padding .6s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* item submenu muncul berurutan saat dibuka (kelas dipasang ruang.js, tidak aktif saat halaman dimuat) */
+@keyframes raSubMasuk {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li {
+    animation: raSubMasuk .45s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li:nth-child(1) {
+    animation-delay: .04s;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li:nth-child(2) {
+    animation-delay: .08s;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li:nth-child(3) {
+    animation-delay: .12s;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li:nth-child(4) {
+    animation-delay: .16s;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li:nth-child(5) {
+    animation-delay: .2s;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li:nth-child(n+6) {
+    animation-delay: .24s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #sidebar.pc-sidebar .pc-link::before,
+    #sidebar.pc-sidebar .pc-link .arrow,
+    #sidebar.pc-sidebar .hasmenu>.submenu {
+        transition: none;
+    }
+
+    #sidebar.pc-sidebar .hasmenu.ra-anim-in>.submenu>li {
+        animation: none;
+    }
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-open>.submenu.open {
+    margin: 6px 12px 8px 24px;
+    padding: 0 0 0 10px;
+    /* selalu hidden: bila berubah visible di akhir animasi, margin item membuat tingginya melompat */
+    overflow: hidden;
+    border: 0;
+    border-left: 1px solid rgba(7, 130, 73, .28);
+    border-radius: 0;
+    background: transparent !important;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-open>.submenu a {
+    margin: 2px 0;
+    padding: 8px 12px !important;
+    border-radius: 8px;
+    color: #c9eedd !important;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-open>.submenu a::before {
+    display: none;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-open>.submenu a:hover {
+    background: rgba(7, 135, 75, .14) !important;
+    color: #fff !important;
+}
+
+#sidebar.pc-sidebar .hasmenu.ra-open>.submenu a.ra-current {
+    background: rgba(10, 112, 65, .3) !important;
+    color: #fff !important;
+    font-weight: 700;
+}
+
+/* ----- mode terang ----- */
+html:not(.ra-sb-dark) .ra-sub {
+    color: #76a38e;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link .pc-micon,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link .arrow,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link:hover .arrow {
+    border-color: #d5eae0;
+    background: #f6fdfa;
+    color: #557a69 !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link::before {
+    background: linear-gradient(135deg, #eefff7 0%, #e4fef2 100%);
+    box-shadow: inset 3px 0 0 #078148, 0 2px 8px rgba(7, 129, 72, .12);
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active:hover {
+    color: #1f4433 !important;
+    background: transparent;
+    border-color: #bcffe0;
+    box-shadow: none;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active .pc-micon,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active .arrow,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active:hover .arrow,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .hasmenu.ra-open>.pc-link .arrow,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .hasmenu.ra-open>.pc-link:hover .arrow {
+    border-color: #9cffd1;
+    background: #fff;
+    box-shadow: none;
+    color: #078148 !important;
+}
+
+/* mode terang: ikon & panah menu aktif berwarna hitam */
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active .pc-micon,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active .arrow,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active:hover .arrow {
+    color: #11271d !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .hasmenu.ra-open>.submenu.open {
+    border-left-color: #cff5e3;
+    background: transparent !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .hasmenu.ra-open>.submenu a {
+    color: #557a69 !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .hasmenu.ra-open>.submenu a:hover {
+    background: #eefff7 !important;
+    color: #078148 !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .hasmenu.ra-open>.submenu a.ra-current {
+    background: #dffff0 !important;
+    color: #0e613a !important;
+}
+
+/* ---------- Kotak ikon judul untuk halaman yang belum punya (dipasang ruang.js) ---------- */
+.ra-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ra-title-ic {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 23px;
+    color: #fff;
+    background: linear-gradient(135deg, #088f50, #078148);
+    box-shadow: 0 6px 14px rgba(7, 129, 72, .3);
+}
+
+/* ---------- Pagination: kursor tangan pada angka, Selanjutnya & Sebelumnya di semua halaman ---------- */
+.dataTables_paginate .paginate_button,
+.dataTables_paginate .paginate_button *,
+.pagination a,
+.page-link {
+    cursor: pointer !important;
+}
+/* ---------- Ikon di setiap item dropdown sidebar (dipasang ruang.js) ---------- */
+#sidebar.pc-sidebar .submenu a.ra-has-ic {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+}
+
+/* titik bawaan diganti ikon */
+#sidebar.pc-sidebar .submenu a.ra-has-ic::before {
+    display: none;
+}
+
+#sidebar.pc-sidebar .submenu a.ra-has-ic:not(.ra-open *) {
+    padding-left: 22px !important;
+}
+
+#sidebar.pc-sidebar .ra-sm-ic {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(44, 119, 84, .22);
+    background: rgba(255, 255, 255, .04);
+    color: #2d7e58;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+#sidebar.pc-sidebar .ra-sm-ic i {
+    font-size: 15px;
+    color: inherit !important;
+}
+
+#sidebar.pc-sidebar .submenu a:hover .ra-sm-ic,
+#sidebar.pc-sidebar .submenu a.ra-current .ra-sm-ic {
+    border-color: rgba(7, 130, 73, .5);
+    background: rgba(7, 130, 73, .14);
+    color: #08a15a;
+}
+
+/* sidebar putih (mode terang) */
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .ra-sm-ic {
+    border-color: #d5eae0;
+    background: #f6fdfa;
+    color: #557a69;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a:hover .ra-sm-ic,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a.ra-current .ra-sm-ic {
+    border-color: #9cffd1;
+    background: #fff;
+    color: #078148;
+}
+
+/* ---------- Notifikasi sukses / gagal di depan layar "Memuat halaman" ----------
+   .ra-flash dipasang ruang.js pada banner div.fixed.top-5 (dipindah ke <body>);
+   layar memuat memakai z-index 99998-99999 (body::before / body::after). */
+.ra-flash {
+    z-index: 100000 !important;
+}
+
+/* label kecil "Soon" pada menu sidebar yang halamannya belum dibuat (dipasang ruang.js) */
+#sidebar.pc-sidebar .submenu a .ra-soon,
+#sidebar.pc-sidebar .pc-link .ra-soon {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, .18);
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .submenu a .ra-soon,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link .ra-soon {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+/* label "Soon" pada menu utama: kecil, di samping judul menu */
+#sidebar.pc-sidebar .pc-link .ra-soon {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 9.5px;
+    line-height: 16px;
+    vertical-align: 1px;
+}
+
+/* ---------- Tombol aksi tabel Data Toko JWI Group = gaya tombol aksi NOC Operation (rfo.css .rfo-table .btn) ----------
+   Sel aksi diberi kelas .ra-aksi; !important karena tiap halaman punya gaya #namaTabel .btn sendiri. */
+td.ra-aksi {
+    white-space: nowrap;
+}
+
+td.ra-aksi .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center;
+    gap: 4px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+    margin: 2px 4px 2px 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    color: #648b79 !important;
+    background: #eef5f2 !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+td.ra-aksi .btn i {
+    font-size: 14px !important;
+}
+
+td.ra-aksi .btn:hover {
+    color: #fff !important;
+    background: #648b79 !important;
+    transform: translateY(-1px);
+}
+
+td.ra-aksi .btn-info { color: #078148 !important; background: #e8fff4 !important; }
+td.ra-aksi .btn-primary { color: #6d5dfc !important; background: #efedff !important; }
+td.ra-aksi .btn-danger { color: #ef4444 !important; background: #feecec !important; }
+td.ra-aksi .btn-success { color: #16a34a !important; background: #e6f8ee !important; }
+td.ra-aksi .btn-warning { color: #d97706 !important; background: #fff4e0 !important; }
+
+td.ra-aksi .btn-info:hover { color: #fff !important; background: #078148 !important; box-shadow: 0 4px 10px rgba(7, 129, 72, .35) !important; }
+td.ra-aksi .btn-primary:hover { color: #fff !important; background: #6d5dfc !important; box-shadow: 0 4px 10px rgba(109, 93, 252, .35) !important; }
+td.ra-aksi .btn-danger:hover { color: #fff !important; background: #ef4444 !important; box-shadow: 0 4px 10px rgba(239, 68, 68, .35) !important; }
+td.ra-aksi .btn-success:hover { color: #fff !important; background: #16a34a !important; box-shadow: 0 4px 10px rgba(22, 163, 74, .35) !important; }
+td.ra-aksi .btn-warning:hover { color: #fff !important; background: #f59e0b !important; box-shadow: 0 4px 10px rgba(245, 158, 11, .35) !important; }
+
+html.dark td.ra-aksi .btn { color: #b8dccb !important; background: rgba(255, 255, 255, .06) !important; }
+html.dark td.ra-aksi .btn-info { color: #09aa5f !important; background: rgba(7, 129, 72, .16) !important; }
+html.dark td.ra-aksi .btn-primary { color: #b4abff !important; background: rgba(109, 93, 252, .18) !important; }
+html.dark td.ra-aksi .btn-danger { color: #fca5a5 !important; background: rgba(239, 68, 68, .16) !important; }
+html.dark td.ra-aksi .btn-success { color: #86efac !important; background: rgba(34, 197, 94, .16) !important; }
+html.dark td.ra-aksi .btn-warning { color: #fcd34d !important; background: rgba(245, 158, 11, .16) !important; }
+html.dark td.ra-aksi .btn:hover { color: #fff !important; }
+
+/* logo sidebar lengkap (public/Logo/Logo-N.png): memenuhi lebar area brand */
+.ra-logo.ra-logo-full {
+    width: 100%;
+    height: 112px;
+    margin: 6px 0;
+    padding: 6px 10px;
+    border-radius: 14px;
+    justify-content: center;
+}
+
+/* sidebar terang: Logo-N.png; sidebar gelap: Logo_N2.png (versi menyala), tanpa kartu putih */
+.ra-logo .ra-logo-gelap,
+html.ra-sb-dark .ra-logo .ra-logo-terang {
+    display: none;
+}
+
+html.ra-sb-dark .ra-logo .ra-logo-gelap {
+    display: block;
+}
+
+html.ra-sb-dark .ra-logo.ra-logo-full img {
+    filter: none;
+}

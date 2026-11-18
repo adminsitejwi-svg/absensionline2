@@ -38,4 +38,13 @@ class Absensi extends Model
     {
         return $this->belongsTo(JadwalPengajian::class, 'jadwal_id');
     }
+
+    /**
+     * Label metode untuk tampilan: Face ID / Manual.
+     * (Absensi diwakilkan disimpan terpisah di tabel absensi_wakil.)
+     */
+    public function labelMetode(): string
+    {
+        return $this->metode_absensi === 'face_recognition' ? 'Face ID' : 'Manual';
+    }
 }

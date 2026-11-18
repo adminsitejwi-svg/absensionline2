@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers;
@@ -10,33 +9,21 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    /**
+     * Dashboard administrator: kartu Waktu Sholat (dihitung di browser) & Jadwal Pengajian Mendatang.
+     */
     public function administrator()
     {
-        $totalUser = User::where('role', 'user')
-            ->where('status', 1)
-            ->count();
-
-        $totalJadwal = JadwalPengajian::count();
-
-        $totalAbsensi = Absensi::count();
-
-        $totalFace = User::where('role', 'user')
-            ->whereHas('faceTemplate', function ($query) {
-                $query->where('status', 1);
-            })
-            ->count();
-
-        $jadwalTerbaru = JadwalPengajian::latest('tanggal')
-            ->limit(5)
+        // hari ini & seterusnya (tanpa yang batal)
+        $jadwalMendatang = JadwalPengajian::withCount('peserta')
+            ->whereDate('tanggal', '>=', today())
+            ->where('status', '!=', 'batal')
+            ->orderBy('tanggal')
+            ->orderBy('jam_mulai')
+            ->limit(10)
             ->get();
 
-        return view('administrator.dashboard', compact(
-            'totalUser',
-            'totalJadwal',
-            'totalAbsensi',
-            'totalFace',
-            'jadwalTerbaru'
-        ));
+        return view('administrator.dashboard', compact('jadwalMendatang'));
     }
 
     public function user()
@@ -46,6 +33,10 @@ class DashboardController extends Controller
         $totalAbsensi = Absensi::where('user_id', $user->id)
             ->count();
 
+        $totalTerlambat = Absensi::where('user_id', $user->id)
+            ->where('status_kehadiran', 'terlambat')
+            ->count();
+
         $totalJadwal = JadwalPengajian::whereHas(
             'peserta',
             function ($query) use ($user) {
@@ -53,17 +44,44 @@ class DashboardController extends Controller
             }
         )->count();
 
+        $jadwalHariIni = JadwalPengajian::untukUser($user->id)
+            ->where('status', 'aktif')
+            ->whereDate('tanggal', today())
+            ->orderBy('absensi_mulai')
+            ->get();
+
+        $sudahAbsen = Absensi::where('user_id', $user->id)
+            ->whereIn('jadwal_id', $jadwalHariIni->pluck('id'))
+            ->get()
+            ->keyBy('jadwal_id');
+
         $riwayatAbsensi = Absensi::with('jadwal')
             ->where('user_id', $user->id)
             ->latest('jam_absensi')
             ->limit(5)
             ->get();
 
+        $punyaWajah = $user->hasActiveFace();
+
+        // kartu "Jadwal Pengajian Mendatang": jadwal milik jamaah ini, hari ini & seterusnya
+        $jadwalMendatang = JadwalPengajian::untukUser($user->id)
+            ->where('status', 'aktif')
+            ->whereDate('tanggal', '>=', today())
+            ->orderBy('tanggal')
+            ->orderBy('jam_mulai')
+            ->limit(10)
+            ->get();
+
         return view('user.dashboard', compact(
             'user',
             'totalAbsensi',
+            'totalTerlambat',
             'totalJadwal',
-            'riwayatAbsensi'
+            'jadwalHariIni',
+            'sudahAbsen',
+            'riwayatAbsensi',
+            'punyaWajah',
+            'jadwalMendatang'
         ));
     }
 }

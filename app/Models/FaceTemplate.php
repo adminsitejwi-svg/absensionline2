@@ -1,61 +1,44 @@
-
 <?php
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Model;
 
-class User extends Authenticatable
+class FaceTemplate extends Model
 {
-    use HasFactory, Notifiable;
+    protected $table = 'face_templates';
 
     protected $fillable = [
-        'nama',
-        'email',
-        'password',
-        'role',
-        'foto_profil',
-        'status'
+        'user_id',
+        'face_encoding',
+        'algorithm_version',
+        'registered_by',
+        'consent_at',
+        'registered_at',
+        'status',
     ];
 
     protected $hidden = [
-        'password',
-        'remember_token',
+        'face_encoding',
     ];
 
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'face_encoding' => 'array',
+            'consent_at' => 'datetime',
+            'registered_at' => 'datetime',
             'status' => 'boolean',
         ];
     }
 
-    public function faceTemplate()
+    public function user()
     {
-        return $this->hasOne(FaceTemplate::class);
+        return $this->belongsTo(User::class);
     }
 
-    public function absensi()
+    public function registeredBy()
     {
-        return $this->hasMany(Absensi::class);
-    }
-
-    public function jadwalPeserta()
-    {
-        return $this->hasMany(JadwalPeserta::class);
-    }
-
-    public function activityLogs()
-    {
-        return $this->hasMany(ActivityLog::class);
-    }
-
-    public function isAdministrator(): bool
-    {
-        return $this->role === 'administrator';
+        return $this->belongsTo(User::class, 'registered_by');
     }
 }

@@ -42,6 +42,17 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Login Administrator & Jamaah disimpan terpisah agar bisa login bersamaan di satu browser
+        'administrator' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+
+        'user' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

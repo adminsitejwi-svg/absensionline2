@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Models;
@@ -6,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Support\Penomoran;
 
 class User extends Authenticatable
 {
@@ -13,6 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'nama',
+        'no_hp',
         'email',
         'password',
         'role',
@@ -34,6 +35,69 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Kode pengguna dibuat otomatis saat akun dibuat dan tidak berubah walau nama diganti.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if (! $user->kode_pengguna) {
+                $user->kode_pengguna = self::buatKode($user->nama);
+            }
+        });
+    }
+
+    /**
+     * Singkatan nama: huruf depan tiap kata (maks. 3), atau 3 huruf pertama bila satu kata.
+     * "Nasher Amarulloh" -> NA, "Muhammad Rizki Pratama" -> MRP, "user" -> USE
+     */
+    public static function singkatanNama(string $nama): string
+    {
+        $kata = preg_split('/\s+/', trim(preg_replace('/[^\pL\s]/u', ' ', $nama)), -1, PREG_SPLIT_NO_EMPTY);
+
+        if (! $kata) {
+            return 'X';
+        }
+
+        $singkatan = count($kata) === 1
+            ? mb_substr($kata[0], 0, 3)
+            : implode('', array_map(fn ($k) => mb_substr($k, 0, 1), array_slice($kata, 0, 3)));
+
+        return mb_strtoupper($singkatan);
+    }
+
+    public static function formatKode(string $nama, int $nomor): string
+    {
+        return sprintf('PG-%s-%03d', self::singkatanNama($nama), $nomor);
+    }
+
+    /**
+     * Kode berikutnya: nomor urut dari tabel penomoran (001, 002, ...).
+     * Nomor yang sudah pernah dipakai tidak dipakai ulang walau akunnya dihapus.
+     */
+    public static function buatKode(string $nama): string
+    {
+        // jaga-jaga bila baris penomoran belum ada: lanjut dari kode terbesar
+        $nomor = Penomoran::berikutnya('kode_pengguna', fn () => static::whereNotNull('kode_pengguna')
+            ->pluck('kode_pengguna')->map(fn ($kode) => Penomoran::nomorDariKode($kode))->max() ?? 0);
+
+        return self::formatKode($nama, $nomor);
+    }
+
+    /**
+     * Rapikan nomor telepon: buang spasi, titik & strip (contoh "0812-3456 7890" -> "081234567890").
+     */
+    public static function rapikanNoHp(?string $nomor): ?string
+    {
+        if ($nomor === null) {
+            return null;
+        }
+
+        $nomor = preg_replace('/[^0-9+]/', '', trim($nomor));
+
+        return $nomor === '' ? null : $nomor;
+    }
+
     public function faceTemplate()
     {
         return $this->hasOne(FaceTemplate::class);
@@ -49,6 +113,11 @@ class User extends Authenticatable
         return $this->hasMany(JadwalPeserta::class);
     }
 
+    public function jadwal()
+    {
+        return $this->belongsToMany(JadwalPengajian::class, 'jadwal_peserta', 'user_id', 'jadwal_id');
+    }
+
     public function activityLogs()
     {
         return $this->hasMany(ActivityLog::class);
@@ -57,5 +126,15 @@ class User extends Authenticatable
     public function isAdministrator(): bool
     {
         return $this->role === 'administrator';
+    }
+
+    public function hasActiveFace(): bool
+    {
+        return $this->faceTemplate()->where('status', true)->exists();
+    }
+
+    public function dashboardRoute(): string
+    {
+        return $this->isAdministrator() ? 'administrator.dashboard' : 'user.dashboard';
     }
 }

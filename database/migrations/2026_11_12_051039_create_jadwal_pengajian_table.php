@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Lewati jika tabel sudah dibuat manual (import SQL)
+        if (Schema::hasTable('jadwal_pengajian')) {
+            return;
+        }
+
         Schema::create('jadwal_pengajian', function (Blueprint $table) {
             $table->id();
 

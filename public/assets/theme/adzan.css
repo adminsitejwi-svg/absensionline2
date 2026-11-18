@@ -1,0 +1,182 @@
+/* =====================================================================
+ *  Waktu sholat (kartu dashboard) & pop-up adzan otomatis — lihat adzan.js
+ *  Warna mengikuti tema hijau-putih (hijau.css).
+ * ===================================================================== */
+
+/* ---------- kartu Waktu Sholat di dashboard ---------- */
+.ws-card { padding: 20px; margin-bottom: 18px; }
+.ws-atas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ws-judul { font-size: 16px; font-weight: 800; color: var(--ra-heading); }
+
+.ws-lokasi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ws-lokasi-teks { font-size: 13px; font-weight: 600; color: var(--ra-text); }
+.ws-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--ra-border);
+    color: var(--ra-heading); background: var(--ra-card); transition: background-color .15s, border-color .15s;
+}
+.ws-btn:hover { background: var(--ra-hover); border-color: #10b981; }
+.ws-btn.is-hijau { color: #fff; border-color: transparent; background: linear-gradient(135deg, #10b981, #059669); }
+.ws-select {
+    padding: 7px 10px; border-radius: 10px; font-size: 12.5px; border: 1px solid var(--ra-border);
+    color: var(--ra-heading); background: var(--ra-card); max-width: 190px;
+}
+.ws-select:disabled { opacity: .55; cursor: not-allowed; }
+
+/* layar 16:9 seukuran video adzan: jam di tengah, berubah menjadi video saat adzan */
+.ws-panggung {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 52vh; min-height: 240px;
+    border-radius: 18px; overflow: hidden; background: #000;
+    box-shadow: 0 14px 34px rgba(4, 78, 59, .25);
+}
+.ws-layar-jam {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 24px; text-align: center; color: #fff;
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(52, 211, 153, .35), transparent 60%),
+        linear-gradient(160deg, #065f46 0%, #047857 45%, #064e3b 100%);
+}
+.ws-zona { font-size: clamp(12px, 1.6vw, 16px); font-weight: 700; letter-spacing: .3em; color: rgba(255, 255, 255, .8); }
+.ws-jam { font-size: clamp(40px, 8vw, 104px); font-weight: 800; line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+.ws-tgl { font-size: clamp(13px, 2vw, 20px); font-weight: 600; color: rgba(255, 255, 255, .9); }
+.ws-menuju { margin-top: 10px; padding: 8px 16px; border-radius: 999px; font-size: clamp(12px, 1.5vw, 15px); font-weight: 700; color: #fff; background: rgba(255, 255, 255, .14); font-variant-numeric: tabular-nums; }
+
+.ws-layar-video { position: absolute; inset: 0; background: #000; }
+.ws-layar-video[hidden], .ws-layar-jam[hidden] { display: none !important; }
+/* isi layar video (kartu & pop-up) dibuat oleh adzan.js: media + tirai + tombol */
+/* judul kartu saat adzan: "Telah masuk waktu sholat · Adzan Dzuhur · 11:40 WIB · Jakarta" */
+.ws-adzan-label { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ws-adzan-label[hidden] { display: none !important; }
+.ws-adzan-label small { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #059669; }
+.ws-adzan-label b { font-size: 16px; font-weight: 800; color: var(--ra-heading); }
+.ws-adzan-label em { font-style: normal; font-size: 12.5px; color: var(--ra-muted); }
+[data-adzan-kembali][hidden] { display: none !important; }
+
+
+
+.ws-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.ws-grid[hidden] { display: none !important; }
+.ws-item { text-align: center; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--ra-border); background: var(--ra-hover); }
+.ws-item span { display: block; font-size: 12px; font-weight: 600; color: var(--ra-muted); }
+.ws-item b { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; color: var(--ra-heading); font-variant-numeric: tabular-nums; }
+.ws-item.is-lewat { opacity: .55; }
+.ws-item.is-berikut { border-color: #10b981; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 18px rgba(5, 150, 105, .28); }
+.ws-item.is-berikut span, .ws-item.is-berikut b { color: #fff !important; }
+
+.ws-kaki { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ra-muted); }
+.ws-saklar { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ra-heading); }
+.ws-saklar input { width: 38px; height: 22px; appearance: none; -webkit-appearance: none; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background-color .2s; }
+.ws-saklar input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.ws-saklar input:checked { background: #059669; }
+.ws-saklar input:checked::after { transform: translateX(16px); }
+
+@media (max-width: 1024px) { .ws-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+    .ws-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ws-panggung { border-radius: 12px; }
+    .ws-menuju { margin-top: 4px; }
+}
+
+html.dark .ws-saklar input { background: #475569; }
+
+/* ---------- pop-up adzan ---------- */
+.adzan-modal { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 44, 34, .72); backdrop-filter: blur(3px); }
+.adzan-modal[hidden] { display: none !important; }
+.adzan-box { width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; border-radius: 18px; background: var(--ra-card, #fff); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); animation: adzan-masuk .25s ease; }
+@keyframes adzan-masuk { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.adzan-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; color: #fff; background: linear-gradient(135deg, #10b981, #047857); }
+.adzan-head h3 { margin: 0; font-size: 20px; font-weight: 800; color: #fff !important; }
+.adzan-head small { font-size: 12.5px; color: rgba(255, 255, 255, .85); }
+.adzan-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
+.adzan-tutup { margin-left: auto; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; background: rgba(255, 255, 255, .15); }
+.adzan-tutup:hover { background: rgba(255, 255, 255, .28); }
+.adzan-video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+
+
+
+.adzan-kaki { display: flex; justify-content: flex-end; padding: 14px 20px; }
+.adzan-btn-tutup { padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff; background: #64748b; }
+.adzan-btn-tutup:hover { background: #475569; }
+
+/* ---------- video adzan polos: tanpa tampilan YouTube; klik video = jeda / putar, tombol Bisukan / Bunyikan ---------- */
+/* container-type: ukuran layar dipakai untuk menghitung lebar video (satuan cqw / cqh) */
+.adzan-media { position: absolute; inset: 0; overflow: hidden; background: #000; container-type: size; }
+.adzan-media iframe, .adzan-media > div, .adzan-media video { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0; }
+/* YouTube memenuhi layar (seperti object-fit: cover): lebar = selebar kartu (atau lebih bila layar lebih tinggi
+   dari 16:9), tinggi = 16:9 + 120px (60px atas & bawah = area judul, channel & logo YouTube, selalu terpotong).
+   Titik fokus di atas: dari gambar video, 12% bagian atas dipotong dan sisanya dipotong dari bawah,
+   agar wajah muadzin tetap terlihat walau layar jauh lebih lebar dari 16:9. */
+.adzan-media iframe {
+    inset: auto; left: 50%;
+    width: max(100cqw, calc(100cqh * 16 / 9)) !important;
+    height: calc(max(100cqw, calc(100cqh * 16 / 9)) * 9 / 16 + 120px) !important;
+    top: calc(-60px - max(100cqw, calc(100cqh * 16 / 9)) * 9 / 16 * .12);
+    transform: translateX(-50%);
+}
+/* video mentah lokal: memenuhi layar, titik fokus di atas */
+.adzan-media video { object-fit: cover; object-position: 50% 12%; background: #000; }
+/* tirai transparan di atas video: menu/judul YouTube tidak muncul saat kursor diarahkan; klik = jeda / putar */
+.adzan-tirai { position: absolute; inset: 0; z-index: 2; cursor: pointer; background: transparent; transition: background-color .2s ease; }
+.adzan-tirai.is-tutup {
+    display: flex; align-items: center; justify-content: center; padding-bottom: 40px; cursor: default;
+    font-size: 15px; font-weight: 700; letter-spacing: .02em; color: rgba(255, 255, 255, .85); background: #000;
+}
+/* kursor di atas video: video digelapkan & tombol jeda / putar muncul di tengah */
+.adzan-tirai:not(.is-tutup):hover { background: rgba(0, 0, 0, .4); }
+.adzan-tengah {
+    position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+    color: #fff; background: rgba(0, 0, 0, .55); border: 2px solid rgba(255, 255, 255, .7);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35); backdrop-filter: blur(3px);
+    opacity: 0; transform: translate(-50%, -50%) scale(.85); transition: opacity .2s ease, transform .2s ease;
+}
+.adzan-tengah svg { width: 34px; height: 34px; fill: currentColor; }
+.adzan-tirai:not(.is-tutup):hover .adzan-tengah,
+.adzan-tirai.is-dijeda:not(.is-tutup) .adzan-tengah { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.adzan-tirai:not(.is-tutup):hover .adzan-tengah { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
+.adzan-tirai.is-tutup .adzan-tengah { display: none; }
+@media (max-width: 640px) { .adzan-tengah { width: 60px; height: 60px; } .adzan-tengah svg { width: 26px; height: 26px; } }
+/* tombol suara di bawah tengah video: Bisukan / Bunyikan (jeda / putar = klik video) */
+.adzan-kontrol { position: absolute; left: 50%; bottom: 14px; z-index: 3; transform: translateX(-50%); display: flex; gap: 8px; }
+.adzan-tombol {
+    min-width: 110px; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff;
+    border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px);
+    transition: background-color .15s, border-color .15s;
+}
+.adzan-tombol:hover { background: rgba(0, 0, 0, .75); border-color: rgba(255, 255, 255, .6); }
+.adzan-tombol.is-sorot { border-color: transparent; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 0 4px rgba(16, 185, 129, .3); }
+
+/* kotak waktu sholat bisa diklik: yang sudah lewat memutar adzannya, yang belum tiba hanya memberi keterangan */
+.ws-item { cursor: pointer; font: inherit; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.ws-item:hover { transform: translateY(-2px); border-color: #10b981; box-shadow: 0 8px 18px rgba(5, 150, 105, .18); }
+.ws-item:focus-visible { outline: 3px solid #34d399; outline-offset: 2px; }
+.ws-item.is-lewat:hover { opacity: .85; }
+/* waktu yang belum tiba: tidak memutar adzan (menunggu waktunya) */
+.ws-item.is-nanti { cursor: not-allowed; }
+.ws-item.is-nanti:not(.is-berikut):hover { transform: none; border-color: var(--ra-border); box-shadow: none; }
+
+
+/* ---------- layar "Lihat Jadwal": jadwal pengajian mendatang di dalam layar kartu ---------- */
+.ws-layar-jadwal {
+    position: absolute; inset: 0; display: flex; flex-direction: column; color: #fff;
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(52, 211, 153, .3), transparent 60%),
+        linear-gradient(160deg, #065f46 0%, #047857 45%, #064e3b 100%);
+}
+.ws-layar-jadwal[hidden] { display: none !important; }
+.ws-jadwal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 22px; border-bottom: 1px solid rgba(255, 255, 255, .15); }
+.ws-jadwal-head b { font-size: 17px; font-weight: 800; color: #fff !important; }
+.ws-jadwal-semua { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff !important; background: rgba(255, 255, 255, .15); }
+.ws-jadwal-semua:hover { background: rgba(255, 255, 255, .25); }
+.ws-jadwal-isi { flex: 1; overflow-y: auto; padding: 6px 12px 12px; }
+.ws-jadwal-baris { display: flex; align-items: center; gap: 14px; padding: 12px 10px; border-radius: 12px; color: #fff !important; transition: background-color .15s; }
+.ws-jadwal-baris + .ws-jadwal-baris { border-top: 1px solid rgba(255, 255, 255, .1); }
+.ws-jadwal-baris:hover { background: rgba(255, 255, 255, .1); }
+.ws-jadwal-tgl { flex: none; width: 50px; height: 50px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; background: #fff; }
+.ws-jadwal-tgl b { font-size: 18px; font-weight: 800; color: #047857 !important; }
+.ws-jadwal-tgl small { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #059669 !important; }
+.ws-jadwal-teks { flex: 1; min-width: 0; }
+.ws-jadwal-teks b { display: block; font-size: 15px; font-weight: 800; color: #fff !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-jadwal-teks small { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, .82) !important; }
+.ws-jadwal-kosong { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .8); }
+[data-ws="lihat-jadwal"][hidden] { display: none !important; }

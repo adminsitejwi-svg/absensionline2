@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Middleware;
@@ -9,16 +8,19 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
+    /**
+     * Pemakaian: role:administrator  atau  role:administrator,user (salah satu).
+     */
     public function handle(
         Request $request,
         Closure $next,
-        string $role
+        string ...$roles
     ): Response {
         if (!auth()->check()) {
             return redirect()->route('login');
         }
 
-        if (auth()->user()->role !== $role) {
+        if (!in_array(auth()->user()->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses.');
         }
 
@@ -27,7 +29,7 @@ class RoleMiddleware
 
             return redirect()->route('login')
                 ->withErrors([
-                    'email' => 'Akun Anda sedang dinonaktifkan.'
+                    'nama' => 'Akun Anda sedang dinonaktifkan.'
                 ]);
         }
 

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\PeranMiddleware;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TolakSpamIklan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,13 +15,27 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function ($middleware) {
+    ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'peran' => PeranMiddleware::class,
         ]);
-    })
-    ->withMiddleware(function (Middleware $middleware): void {
-        //
+
+        // Akses lewat ngrok (https): percayai header X-Forwarded-* agar link, CSS & JS
+        // memakai alamat https ngrok, bukan http://127.0.0.1 (kamera Face ID wajib https).
+        // Hanya dari komputer ini (agen ngrok terhubung lewat 127.0.0.1), agar header tidak bisa dipalsukan orang lain.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
+        // Header keamanan + cookie sesi "Secure" saat https (lihat App\Http\Middleware\SecurityHeaders)
+        $middleware->web(prepend: [SecurityHeaders::class]);
+
+        // Tolak isian form berisi link / promosi judi online & iklan spam (lihat App\Http\Middleware\TolakSpamIklan)
+        $middleware->web(append: [TolakSpamIklan::class]);
+
+        // User yang sudah login diarahkan ke dashboard sesuai role
+        $middleware->redirectUsersTo(
+            fn (Request $request) => route($request->user()->dashboardRoute())
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

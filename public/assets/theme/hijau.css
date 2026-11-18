@@ -1,0 +1,287 @@
+/* =====================================================================
+ *  Tema HIJAU - PUTIH untuk semua halaman (dimuat SETELAH ruang.css).
+ *  Aturan: latar hijau -> tulisan putih, latar putih -> tulisan hijau.
+ *  Warna navy/biru di ruang.css & absensi.css sudah digeser ke hijau.
+ * ===================================================================== */
+
+:root {
+    --hj-900: #064e3b;
+    --hj-800: #065f46;
+    --hj-700: #047857;
+    --hj-600: #059669;
+    --hj-muted: #3f8a68;
+    --hj-putih: #ffffff;
+    --hj-putih-muted: rgba(255, 255, 255, .78);
+}
+
+/* ---------- Area PUTIH: tulisan hijau ---------- */
+/* isi halaman terang (mode gelap: isi putih) */
+html:not(.dark) {
+    --ra-text: var(--hj-700);
+    --ra-heading: var(--hj-800);
+    --ra-muted: var(--hj-muted);
+    --ra-primary: var(--hj-600);
+    --ra-primary-dark: var(--hj-700);
+}
+
+/* sidebar putih (mode terang) */
+html:not(.ra-sb-dark) #sidebar {
+    --nv-text: var(--hj-700);
+    --nv-muted: var(--hj-muted);
+    --ra-text: var(--hj-700);
+    --ra-heading: var(--hj-800);
+    --ra-muted: var(--hj-muted);
+    --ra-sidebar-text: var(--hj-700);
+    --ra-sidebar-heading: var(--hj-muted);
+}
+
+html:not(.dark) .pc-container h1,
+html:not(.dark) .pc-container h2,
+html:not(.dark) .pc-container h3,
+html:not(.dark) .pc-container h4,
+html:not(.dark) .pc-container h5,
+html:not(.dark) .pc-container h6,
+html:not(.dark) .pc-container .text-slate-900,
+html:not(.dark) .pc-container .text-slate-800,
+html:not(.dark) .pc-container .text-slate-700,
+html:not(.dark) .pc-container .text-gray-900,
+html:not(.dark) .pc-container .text-gray-800,
+html:not(.dark) .pc-container .text-gray-700,
+html:not(.dark) .pc-container td,
+html:not(.dark) .pc-container label {
+    color: var(--hj-800);
+}
+
+html:not(.dark) .pc-container .text-slate-600,
+html:not(.dark) .pc-container .text-slate-500,
+html:not(.dark) .pc-container .text-slate-400,
+html:not(.dark) .pc-container .text-gray-600,
+html:not(.dark) .pc-container .text-gray-500,
+html:not(.dark) .pc-container th {
+    color: var(--hj-muted);
+}
+
+/* ---------- Area HIJAU: tulisan putih ---------- */
+/* isi halaman hijau (mode terang: isi gelap = hijau) */
+html.dark {
+    --ra-text: var(--hj-putih);
+    --ra-heading: var(--hj-putih);
+    --ra-muted: var(--hj-putih-muted);
+}
+
+/* sidebar hijau (mode gelap) */
+html.ra-sb-dark #sidebar {
+    --nv-text: var(--hj-putih);
+    --nv-muted: var(--hj-putih-muted);
+    --ra-text: var(--hj-putih);
+    --ra-heading: var(--hj-putih);
+    --ra-muted: var(--hj-putih-muted);
+    --ra-sidebar-text: var(--hj-putih);
+    --ra-sidebar-heading: var(--hj-putih-muted);
+}
+
+html.dark .pc-container td,
+html.dark .pc-container label {
+    color: var(--hj-putih);
+}
+
+html.dark .pc-container th,
+html.dark .pc-container ::placeholder {
+    color: var(--hj-putih-muted);
+}
+
+/* tombol & blok berwarna hijau selalu bertulisan putih */
+.bg-blue-600, .bg-blue-500, .bg-primary-500, .bg-emerald-600, .bg-emerald-700, .bg-green-500,
+.ra-btn, .lg-btn, .db-unit, .db-hero, .db-hero *, .db-judul-ic {
+    color: var(--hj-putih) !important;
+}
+
+/* ikon panah putih di kartu besar tetap hijau (latar putih) */
+.db-hero .db-hero-go,
+.db-hero .db-hero-go i {
+    color: var(--hj-700) !important;
+}
+
+/* ---------- Halaman login / register ---------- */
+/* panel kanan hijau (mode terang): tulisan putih */
+body.login-page .lg-form {
+    --ra-heading: var(--hj-putih);
+    --ra-muted: var(--hj-putih-muted);
+    --lg-aksen: #a7f3d0;
+}
+
+body.login-page .lg-form .lg-cek,
+body.login-page .lg-form .lg-daftar,
+body.login-page .lg-form .lg-baris {
+    color: var(--hj-putih-muted);
+}
+
+/* panel kanan putih (mode gelap): tulisan hijau */
+html.dark body.login-page .lg-form {
+    --ra-heading: var(--hj-800);
+    --ra-muted: var(--hj-muted);
+    --lg-aksen: var(--hj-600);
+}
+
+html.dark body.login-page .lg-form .lg-cek,
+html.dark body.login-page .lg-form .lg-daftar,
+html.dark body.login-page .lg-form .lg-baris {
+    color: var(--hj-muted);
+}
+
+body.login-page .lg-btn {
+    background: var(--hj-600);
+    box-shadow: 0 10px 22px rgba(5, 150, 105, .28);
+}
+
+body.login-page .lg-btn:hover {
+    background: var(--hj-700);
+}
+
+body.login-page .lg-input:focus,
+body.login-page .lg-role input:checked + span.lg-role-box {
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, .16);
+}
+
+body.login-page .lg-garis {
+    background: #34d399;
+}
+
+/* tombol dark mode melayang */
+.ra-theme-toggle.floating {
+    background: var(--hj-600) !important;
+    color: var(--hj-putih) !important;
+}
+
+/* ---------- Sidebar putih: menu bertulisan hijau ---------- */
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link span:not(.pc-micon),
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active:hover {
+    color: var(--hj-800) !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar li[class*="uppercase"],
+html:not(.ra-sb-dark) .ra-sub {
+    color: var(--hj-muted) !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link .pc-micon,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active .pc-micon {
+    color: var(--hj-700) !important;
+}
+
+/* menu aktif di sidebar putih: blok hijau, tulisan putih */
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active::before {
+    background: linear-gradient(135deg, var(--hj-700) 0%, var(--hj-600) 100%);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, .25);
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active,
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active span:not(.pc-micon) {
+    color: var(--hj-putih) !important;
+}
+
+html:not(.ra-sb-dark) #sidebar.pc-sidebar .pc-link.active .ra-sub {
+    color: var(--hj-putih-muted) !important;
+}
+
+/* ---------- Sidebar hijau: menu bertulisan putih ---------- */
+html.ra-sb-dark #sidebar.pc-sidebar .pc-link,
+html.ra-sb-dark #sidebar.pc-sidebar .pc-link span:not(.pc-micon),
+html.ra-sb-dark #sidebar.pc-sidebar .pc-link .pc-micon {
+    color: var(--hj-putih) !important;
+}
+
+html.ra-sb-dark #sidebar.pc-sidebar li[class*="uppercase"],
+html.ra-sb-dark .ra-sub {
+    color: var(--hj-putih-muted) !important;
+}
+
+/* ---------- Topbar: hijau = tulisan putih, putih = tulisan hijau ---------- */
+html.dark .pc-header .ra-clock b { color: var(--hj-putih); }
+html.dark .pc-header .ra-clock span { color: var(--hj-putih-muted); }
+html.dark .pc-header .head-link,
+html.dark .pc-header .ra-theme-toggle { color: var(--hj-putih) !important; }
+
+html:not(.dark) .pc-header .ra-clock b { color: var(--hj-800); }
+html:not(.dark) .pc-header .ra-clock span { color: var(--hj-muted); }
+html:not(.dark) .pc-header .head-link,
+html:not(.dark) .pc-header .ra-theme-toggle { color: var(--hj-700) !important; }
+
+/* tombol abu gelap (Filter, Cari, Simpan manual) ikut hijau dengan tulisan putih */
+.pc-container .bg-slate-700,
+.pc-container .bg-slate-800 {
+    background-color: var(--hj-600) !important;
+    color: var(--hj-putih) !important;
+}
+
+.pc-container .bg-slate-700:hover,
+.pc-container .bg-slate-800:hover {
+    background-color: var(--hj-700) !important;
+}
+
+/* kotak tipis berwarna (mis. "Waktu Absensi Face ID") di isi hijau */
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/40 {
+    background-color: rgba(255, 255, 255, .06) !important;
+}
+
+/* warna status izin / sakit tetap terbaca di latar hijau */
+html.dark .text-sky-700 { color: #7dd3fc !important; }
+html.dark .text-violet-700 { color: #c4b5fd !important; }
+html.dark .text-amber-700 { color: #fcd34d !important; }
+
+/* =====================================================================
+ *  Siluet masjid di bagian bawah sidebar + halaman (menggantikan pola
+ *  jaringan sidebar & gedung/gelombang halaman).
+ *  Satu gambar selebar layar dikunci ke layar (background-attachment: fixed),
+ *  jadi bagian di sidebar dan di halaman selalu menyambung.
+ *  Warna: latar putih -> masjid hijau samar, latar hijau -> masjid putih samar.
+ * ===================================================================== */
+:root {
+    --masjid-hijau: url("../../IMG/masjid-hijau.svg");
+    --masjid-putih: url("../../IMG/masjid-putih.svg");
+}
+
+/* sidebar putih (mode terang) / hijau (mode gelap) */
+html:not(.ra-sb-dark) #sidebar { --masjid-sb: var(--masjid-hijau); }
+html.ra-sb-dark #sidebar { --masjid-sb: var(--masjid-putih); }
+
+#sidebar.pc-sidebar::before {
+    top: 0;
+    height: auto;
+    opacity: 1;
+    background: var(--masjid-sb) left bottom / 100vw auto no-repeat fixed !important;
+}
+
+/* isi halaman hijau (mode terang) / putih (mode gelap) */
+html.dark { --masjid-isi: var(--masjid-putih); }
+html:not(.dark) { --masjid-isi: var(--masjid-hijau); }
+
+.pc-container {
+    background: var(--masjid-isi) left bottom / 100vw auto no-repeat fixed, var(--ra-body) !important;
+}
+
+/* hiasan lama tidak dipakai lagi */
+.db-latar {
+    display: none !important;
+}
+
+/* ruang kosong di bawah isi agar konten terakhir tidak menumpuk di atas masjid */
+.db-page {
+    padding-bottom: calc(12vw + 24px) !important;
+}
+
+.db-list-grid {
+    margin-bottom: 0;
+}
+
+/* label kecil (badge) tetap terbaca di latar hijau */
+html.dark .db-badge.is-aktif { color: #a7f3d0; background: rgba(16, 185, 129, .22); }
+html.dark .db-badge.is-merah { color: #fecaca; background: rgba(239, 68, 68, .22); }
+html.dark .db-badge.is-kuning { color: #fde68a; background: rgba(245, 158, 11, .22); }
+html.dark .db-badge.is-biru { color: #bfdbfe; background: rgba(59, 130, 246, .22); }
+html.dark .db-badge.is-abu { color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .1); }
+.db-badge i { vertical-align: -1px; }
