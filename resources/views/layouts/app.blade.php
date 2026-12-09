@@ -25,10 +25,13 @@
     @include('partials.theme')
     {{-- video adzan dari file sendiri: public/Video/Adzan.mp4 (tanpa YouTube). Tidak ada file = cadangan video YouTube.
          ?v = waktu ubah file, agar video baru langsung terpakai bila filenya diganti. --}}
+    {{-- Di hosting (Vercel) video 56 MB tidak ikut diunggah: isi ADZAN_VIDEO_URL dengan link mp4 sendiri,
+         atau biarkan kosong agar memakai cadangan YouTube. --}}
     @php
         $fileAdzan = collect(['Video/Adzan.mp4', 'video/adzan.mp4'])->first(fn ($f) => is_file(public_path($f)));
+        $urlAdzan = config('absensi.adzan_video_url') ?: ($fileAdzan ? asset($fileAdzan) . '?v=' . filemtime(public_path($fileAdzan)) : null);
     @endphp
-    <script>window.ADZAN_VIDEO_LOKAL = @json($fileAdzan ? asset($fileAdzan) . '?v=' . filemtime(public_path($fileAdzan)) : null);</script>
+    <script>window.ADZAN_VIDEO_LOKAL = @json($urlAdzan);</script>
     {{-- waktu sholat & adzan otomatis di semua halaman (lokasi pengguna, jam perangkat): lihat adzan.js --}}
     <link rel="stylesheet" href="{{ asset('assets/theme/adzan.css') }}?v={{ @filemtime(public_path('assets/theme/adzan.css')) ?: '1' }}">
     <script src="{{ asset('assets/theme/adzan.js') }}?v={{ @filemtime(public_path('assets/theme/adzan.js')) ?: '1' }}" defer></script>

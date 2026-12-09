@@ -41,6 +41,10 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
+        "vercel": [
+            "npm ci --no-audit --no-fund",
+            "npm run build"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"

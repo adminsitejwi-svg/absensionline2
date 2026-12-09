@@ -24,7 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Akses lewat ngrok (https): percayai header X-Forwarded-* agar link, CSS & JS
         // memakai alamat https ngrok, bukan http://127.0.0.1 (kamera Face ID wajib https).
         // Hanya dari komputer ini (agen ngrok terhubung lewat 127.0.0.1), agar header tidak bisa dipalsukan orang lain.
-        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        // Di Vercel semua request lewat proxy Vercel yang alamatnya berganti-ganti: env Vercel TRUSTED_PROXIES=*.
+        // (getenv, bukan env(): file .env belum dibaca saat bagian ini dijalankan; di Vercel env adalah env sistem.)
+        $proxy = getenv('TRUSTED_PROXIES') ?: '';
+        $middleware->trustProxies(at: $proxy === '*' ? '*' : ($proxy !== '' ? array_map('trim', explode(',', $proxy)) : ['127.0.0.1', '::1']));
 
         // Header keamanan + cookie sesi "Secure" saat https (lihat App\Http\Middleware\SecurityHeaders)
         $middleware->web(prepend: [SecurityHeaders::class]);

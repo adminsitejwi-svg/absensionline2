@@ -22,10 +22,11 @@ class ActivityLogController extends Controller
             ->when($request->filled('dari'), fn ($q) => $q->where('created_at', '>=', $request->dari . ' 00:00:00'))
             ->when($request->filled('sampai'), fn ($q) => $q->where('created_at', '<=', $request->sampai . ' 23:59:59'))
             ->when($request->filled('q'), fn ($q) => $q->where(function ($q) use ($request) {
-                $q->where('deskripsi', 'like', '%' . $request->q . '%')
-                    ->orWhere('aktivitas', 'like', '%' . $request->q . '%')
-                    ->orWhere('record_id', 'like', '%' . $request->q . '%')
-                    ->orWhereHas('user', fn ($u) => $u->where('nama', 'like', '%' . $request->q . '%'));
+                // whereLike = tidak membedakan huruf besar/kecil di MySQL maupun PostgreSQL (Supabase)
+                $q->whereLike('deskripsi', '%' . $request->q . '%')
+                    ->orWhereLike('aktivitas', '%' . $request->q . '%')
+                    ->orWhereLike('record_id', '%' . $request->q . '%')
+                    ->orWhereHas('user', fn ($u) => $u->whereLike('nama', '%' . $request->q . '%'));
             }))
             ->latest('created_at')
             ->latest('id')

@@ -18,8 +18,9 @@ return new class extends Migration
         // Index (mis. users_email_unique) harus dibuang dulu; SQLite menolak drop column yang masih ber-index.
         foreach (Schema::getIndexes('users') as $index) {
             if (! $index['primary'] && array_intersect($index['columns'], ['email', 'email_verified_at', 'foto_profil'])) {
+                // PostgreSQL (Supabase): index unik adalah constraint, jadi harus dropUnique, bukan dropIndex.
                 Schema::table('users', function (Blueprint $table) use ($index): void {
-                    $table->dropIndex($index['name']);
+                    $index['unique'] ? $table->dropUnique($index['name']) : $table->dropIndex($index['name']);
                 });
             }
         }

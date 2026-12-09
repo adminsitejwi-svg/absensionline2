@@ -96,6 +96,19 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Database Supabase (PostgreSQL) yang dipakai dari komputer lokal, untuk
+        // `php artisan migrate --database=supabase` dan `php artisan supabase:salin`.
+        // Isi SUPABASE_DB_URL di .env dengan connection string "Session pooler" dari Supabase.
+        'supabase' => [
+            'driver' => 'pgsql',
+            'url' => env('SUPABASE_DB_URL'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'require',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),
