@@ -62,7 +62,9 @@ class SecurityHeaders
 
     private function kebijakanKonten(Request $request): string
     {
-        $cdnScript = 'https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com https://cdn.datatables.net';
+        // YouTube hanya untuk video adzan cadangan (dipakai di hosting Vercel, karena Adzan.mp4 tidak diunggah)
+        $youtube = 'https://www.youtube.com https://s.ytimg.com';
+        $cdnScript = "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com https://cdn.datatables.net {$youtube}";
 
         $aturan = [
             "default-src 'self'",
@@ -74,7 +76,8 @@ class SecurityHeaders
             "media-src 'self' blob:",
             "connect-src 'self' https://cdn.jsdelivr.net",
             "worker-src 'self' blob:",
-            "frame-src 'none'",
+            // iframe hanya boleh dari YouTube (video adzan); iframe dari domain lain tetap ditolak
+            "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
             "frame-ancestors 'self'",
             "object-src 'none'",
             "base-uri 'self'",

@@ -82,7 +82,8 @@ html.dark .ws-saklar input { background: #475569; }
 /* ---------- pop-up adzan ---------- */
 .adzan-modal { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 44, 34, .72); backdrop-filter: blur(3px); }
 .adzan-modal[hidden] { display: none !important; }
-.adzan-box { width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; border-radius: 18px; background: var(--ra-card, #fff); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); animation: adzan-masuk .25s ease; }
+/* pop-up lebar: hampir selebar layar (maks. 1100px), video memenuhi seluruh lebar pop-up */
+.adzan-box { width: 100%; max-width: min(1100px, 96vw); max-height: 92vh; overflow-y: auto; border-radius: 18px; background: var(--ra-card, #fff); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); animation: adzan-masuk .25s ease; }
 @keyframes adzan-masuk { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 .adzan-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; color: #fff; background: linear-gradient(135deg, #10b981, #047857); }
 .adzan-head h3 { margin: 0; font-size: 20px; font-weight: 800; color: #fff !important; }
@@ -103,15 +104,13 @@ html.dark .ws-saklar input { background: #475569; }
 .adzan-media { position: absolute; inset: 0; overflow: hidden; background: #000; container-type: size; }
 .adzan-media iframe, .adzan-media > div, .adzan-media video { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0; }
 /* YouTube memenuhi layar (seperti object-fit: cover): lebar = selebar kartu (atau lebih bila layar lebih tinggi
-   dari 16:9), tinggi = 16:9 + 120px (60px atas & bawah = area judul, channel & logo YouTube, selalu terpotong).
-   Titik fokus di atas: dari gambar video, 12% bagian atas dipotong dan sisanya dipotong dari bawah,
-   agar wajah muadzin tetap terlihat walau layar jauh lebih lebar dari 16:9. */
+   dari 16:9), tinggi = 16:9 + 200px (100px atas & bawah = area judul, channel, logo & ikon YouTube, selalu terpotong).
+   Video diletakkan tepat di tengah, sehingga ikon putar bawaan YouTube berada di tengah dan tertutup tombol hijau. */
 .adzan-media iframe {
-    inset: auto; left: 50%;
+    inset: auto; left: 50%; top: 50%;
     width: max(100cqw, calc(100cqh * 16 / 9)) !important;
-    height: calc(max(100cqw, calc(100cqh * 16 / 9)) * 9 / 16 + 120px) !important;
-    top: calc(-60px - max(100cqw, calc(100cqh * 16 / 9)) * 9 / 16 * .12);
-    transform: translateX(-50%);
+    height: calc(max(100cqw, calc(100cqh * 16 / 9)) * 9 / 16 + 200px) !important;
+    transform: translate(-50%, -50%);
 }
 /* video mentah lokal: memenuhi layar, titik fokus di atas */
 .adzan-media video { object-fit: cover; object-position: 50% 12%; background: #000; }
@@ -124,7 +123,7 @@ html.dark .ws-saklar input { background: #475569; }
 /* kursor di atas video: video digelapkan & tombol jeda / putar muncul di tengah */
 .adzan-tirai:not(.is-tutup):hover { background: rgba(0, 0, 0, .4); }
 .adzan-tengah {
-    position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; border-radius: 50%;
+    position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; pointer-events: none;
     color: #fff; background: rgba(0, 0, 0, .55); border: 2px solid rgba(255, 255, 255, .7);
     box-shadow: 0 8px 24px rgba(0, 0, 0, .35); backdrop-filter: blur(3px);
@@ -133,7 +132,9 @@ html.dark .ws-saklar input { background: #475569; }
 .adzan-tengah svg { width: 34px; height: 34px; fill: currentColor; }
 .adzan-tirai:not(.is-tutup):hover .adzan-tengah,
 .adzan-tirai.is-dijeda:not(.is-tutup) .adzan-tengah { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.adzan-tirai:not(.is-tutup):hover .adzan-tengah { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
+/* hanya satu tombol: hijau penuh (tidak tembus pandang) saat hover maupun dijeda, sehingga ikon abu-abu YouTube di belakangnya tertutup */
+.adzan-tirai:not(.is-tutup):hover .adzan-tengah,
+.adzan-tirai.is-dijeda:not(.is-tutup) .adzan-tengah { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; backdrop-filter: none; }
 .adzan-tirai.is-tutup .adzan-tengah { display: none; }
 @media (max-width: 640px) { .adzan-tengah { width: 60px; height: 60px; } .adzan-tengah svg { width: 26px; height: 26px; } }
 /* tombol suara di bawah tengah video: Bisukan / Bunyikan (jeda / putar = klik video) */

@@ -46,7 +46,8 @@ class KeamananTest extends TestCase
         $csp = $this->get(route('login'))->headers->get('Content-Security-Policy');
 
         $this->assertStringContainsString("default-src 'self'", $csp);
-        $this->assertStringContainsString("frame-src 'none'", $csp);
+        // iframe hanya dari YouTube (video adzan cadangan), tidak dari domain lain
+        $this->assertMatchesRegularExpression('/frame-src https:\/\/www\.youtube\.com https:\/\/www\.youtube-nocookie\.com;/', $csp);
         $this->assertStringContainsString("img-src 'self' data: blob:", $csp);
         $this->assertStringContainsString("object-src 'none'", $csp);
         $this->assertStringNotContainsString("'unsafe-eval'", str_replace("'wasm-unsafe-eval'", '', $csp));
