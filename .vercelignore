@@ -4,6 +4,10 @@
 /public/hot
 /public/storage
 /public/Video
+# public/index.php & .htaccess hanya untuk Apache lokal; di Vercel pintu masuknya api/index.php.
+# Bila ikut terunggah, Vercel mengirimnya sebagai file statis sehingga browser malah mengunduh file.
+/public/index.php
+/public/.htaccess
 /storage/logs/*
 /storage/framework/cache/*
 /storage/framework/sessions/*
