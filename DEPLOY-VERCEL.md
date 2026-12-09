@@ -1,6 +1,6 @@
 # Deploy ke Vercel + Supabase
 
-Aplikasi berjalan di Vercel memakai runtime komunitas `vercel-php@0.8.0` (PHP 8.4),
+Aplikasi berjalan di Vercel memakai runtime komunitas `vercel-php@0.9.0` (PHP 8.5, sama dengan XAMPP lokal),
 dan databasenya PostgreSQL di Supabase. File yang terkait:
 
 | File | Isi |
