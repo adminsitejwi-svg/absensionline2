@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FaceTemplate extends Model
 {
+    use HasFactory;
+
     protected $table = 'face_templates';
 
     protected $fillable = [
@@ -32,12 +36,12 @@ class FaceTemplate extends Model
         ];
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function registeredBy()
+    public function registeredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registered_by');
     }

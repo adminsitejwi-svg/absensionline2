@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\Penomoran;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Support\Penomoran;
 
 class User extends Authenticatable
 {
@@ -14,11 +17,10 @@ class User extends Authenticatable
     protected $fillable = [
         'nama',
         'no_hp',
-        'email',
         'password',
         'role',
-        'foto_profil',
-        'status'
+        'status',
+        'kode_pengguna',
     ];
 
     protected $hidden = [
@@ -29,7 +31,6 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'status' => 'boolean',
         ];
@@ -40,7 +41,7 @@ class User extends Authenticatable
      */
     protected static function booted(): void
     {
-        static::creating(function (User $user) {
+        static::creating(function (User $user): void {
             if (! $user->kode_pengguna) {
                 $user->kode_pengguna = self::buatKode($user->nama);
             }
@@ -98,34 +99,39 @@ class User extends Authenticatable
         return $nomor === '' ? null : $nomor;
     }
 
-    public function faceTemplate()
+    public function faceTemplate(): HasOne
     {
-        return $this->hasOne(FaceTemplate::class);
+        return $this->hasOne(FaceTemplate::class, 'user_id');
     }
 
-    public function absensi()
+    public function absensi(): HasMany
     {
-        return $this->hasMany(Absensi::class);
+        return $this->hasMany(Absensi::class, 'user_id');
     }
 
-    public function jadwalPeserta()
+    public function jadwalPeserta(): HasMany
     {
-        return $this->hasMany(JadwalPeserta::class);
+        return $this->hasMany(JadwalPeserta::class, 'user_id');
     }
 
-    public function jadwal()
+    public function jadwal(): BelongsToMany
     {
         return $this->belongsToMany(JadwalPengajian::class, 'jadwal_peserta', 'user_id', 'jadwal_id');
     }
 
-    public function activityLogs()
+    public function activityLogs(): HasMany
     {
-        return $this->hasMany(ActivityLog::class);
+        return $this->hasMany(ActivityLog::class, 'user_id');
     }
 
     public function isAdministrator(): bool
     {
         return $this->role === 'administrator';
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === 'user';
     }
 
     public function hasActiveFace(): bool
@@ -136,5 +142,10 @@ class User extends Authenticatable
     public function dashboardRoute(): string
     {
         return $this->isAdministrator() ? 'administrator.dashboard' : 'user.dashboard';
+    }
+
+    public function getNameAttribute(): string
+    {
+        return $this->nama ?? '';
     }
 }

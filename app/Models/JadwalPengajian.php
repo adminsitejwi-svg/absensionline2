@@ -3,10 +3,16 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JadwalPengajian extends Model
 {
+    use HasFactory;
+
     protected $table = 'jadwal_pengajian';
 
     public const STATUS = ['draft', 'aktif', 'selesai', 'batal'];
@@ -22,7 +28,7 @@ class JadwalPengajian extends Model
         'lokasi',
         'keterangan',
         'status',
-        'created_by'
+        'created_by',
     ];
 
     protected function casts(): array
@@ -32,22 +38,22 @@ class JadwalPengajian extends Model
         ];
     }
 
-    public function peserta()
+    public function peserta(): HasMany
     {
         return $this->hasMany(JadwalPeserta::class, 'jadwal_id');
     }
 
-    public function pesertaUsers()
+    public function pesertaUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'jadwal_peserta', 'jadwal_id', 'user_id');
     }
 
-    public function absensi()
+    public function absensi(): HasMany
     {
         return $this->hasMany(Absensi::class, 'jadwal_id');
     }
 
-    public function administrator()
+    public function administrator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }

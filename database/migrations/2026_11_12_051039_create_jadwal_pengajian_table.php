@@ -8,44 +8,41 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Lewati jika tabel sudah dibuat manual (import SQL)
-        if (Schema::hasTable('jadwal_pengajian')) {
-            return;
+        if (!Schema::hasTable('jadwal_pengajian')) {
+            Schema::create('jadwal_pengajian', function (Blueprint $table): void {
+                $table->id();
+
+                $table->string('nama_pengajian', 150);
+                $table->date('tanggal');
+
+                $table->time('jam_mulai');
+                $table->time('jam_selesai');
+
+                $table->time('absensi_mulai');
+                $table->time('absensi_selesai');
+                $table->time('batas_terlambat');
+
+                $table->string('lokasi', 255);
+                $table->text('keterangan')->nullable();
+
+                $table->enum('status', [
+                    'draft',
+                    'aktif',
+                    'selesai',
+                    'batal'
+                ])->default('draft');
+
+                $table->foreignId('created_by')
+                    ->constrained('users')
+                    ->restrictOnDelete();
+
+                $table->timestamps();
+
+                $table->index('tanggal');
+                $table->index('status');
+                $table->index(['tanggal', 'status']);
+            });
         }
-
-        Schema::create('jadwal_pengajian', function (Blueprint $table) {
-            $table->id();
-
-            $table->string('nama_pengajian', 150);
-            $table->date('tanggal');
-
-            $table->time('jam_mulai');
-            $table->time('jam_selesai');
-
-            $table->time('absensi_mulai');
-            $table->time('absensi_selesai');
-            $table->time('batas_terlambat');
-
-            $table->string('lokasi', 255);
-            $table->text('keterangan')->nullable();
-
-            $table->enum('status', [
-                'draft',
-                'aktif',
-                'selesai',
-                'batal'
-            ])->default('draft');
-
-            $table->foreignId('created_by')
-                ->constrained('users')
-                ->restrictOnDelete();
-
-            $table->timestamps();
-
-            $table->index('tanggal');
-            $table->index('status');
-            $table->index(['tanggal', 'status']);
-        });
     }
 
     public function down(): void

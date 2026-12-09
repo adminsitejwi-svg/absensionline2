@@ -17,8 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class TolakSpamIklan
 {
-    /** Isian yang tidak diperiksa (kata sandi, token, data wajah). */
-    private const DILEWATI = ['_token', '_method', 'password', 'password_lama', 'password_confirmation', 'descriptor', 'descriptors', 'face', 'wajah'];
+    /** Isian yang tidak diperiksa (kata sandi, token, data wajah, email). */
+    private const DILEWATI = ['_token', '_method', 'email', 'password', 'password_lama', 'password_confirmation', 'descriptor', 'descriptors', 'face', 'wajah'];
 
     /** Link: http(s)://, www., nama domain (contoh.com / .xyz / .link ...), pemendek link, wa.me, t.me */
     private const POLA_LINK = '~(https?://|www\.|\b[a-z0-9-]{2,}\.(com|net|org|id|co|io|xyz|top|site|online|link|live|vip|club|info|biz|me|cc|asia|store|shop|pro|win|bet|app|sbs|icu|lol|fun|space|website)\b|\b(bit\.ly|s\.id|tinyurl|wa\.me|t\.me|linktr\.ee)\b)~i';

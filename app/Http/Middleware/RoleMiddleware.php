@@ -29,7 +29,7 @@ class RoleMiddleware
 
             return redirect()->route('login')
                 ->withErrors([
-                    'nama' => 'Akun Anda sedang dinonaktifkan.'
+                    'nama' => 'Akun Anda sedang dinonaktifkan.',
                 ]);
         }
 

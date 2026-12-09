@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Absensi extends Model
 {
+    use HasFactory;
+
     protected $table = 'absensi';
 
     protected $fillable = [
@@ -17,7 +21,7 @@ class Absensi extends Model
         'metode_absensi',
         'confidence_score',
         'liveness_status',
-        'keterangan'
+        'keterangan',
     ];
 
     protected function casts(): array
@@ -26,15 +30,16 @@ class Absensi extends Model
             'tanggal_absensi' => 'date',
             'jam_absensi' => 'datetime',
             'confidence_score' => 'decimal:5',
+            'liveness_status' => 'boolean',
         ];
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function jadwal()
+    public function jadwal(): BelongsTo
     {
         return $this->belongsTo(JadwalPengajian::class, 'jadwal_id');
     }
