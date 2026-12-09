@@ -44,4 +44,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Di Vercel, log yang panjang dipotong dan hanya bagian akhirnya (stack trace) yang tersimpan.
+        // Satu baris singkat ini memastikan jenis error, pesan, dan lokasinya selalu terlihat di Logs Vercel.
+        if (getenv('VERCEL')) {
+            $exceptions->report(function (Throwable $e): void {
+                error_log(sprintf('[ERROR] %s: %s @ %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
+            });
+        }
     })->create();
