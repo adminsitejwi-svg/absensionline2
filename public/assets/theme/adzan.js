@@ -512,9 +512,6 @@
             // Tes Adzan: judul kartu tetap "Waktu Sholat" (tanpa label uji coba & lokasi)
             tampilkan(diKartu(pg, '[data-adzan-label]'), !tes);
             tampilkan(diKartu(pg, '[data-adzan-normal]'), tes);
-            // layar lain di kartu (mis. Lihat Jadwal) ditutup saat video diputar; tombol "Lihat Jadwal" dimunculkan lagi
-            Array.prototype.forEach.call(pg.querySelectorAll('[data-ws-layar]'), function (l) { l.hidden = true; });
-            tampilkan(diKartu(pg, '[data-ws="lihat-jadwal"]'), true);
             var kembali = diKartu(pg, '[data-adzan-kembali]');
             tampilkan(kembali, true);
             if (kembali) kembali.onclick = kembaliKeJam;

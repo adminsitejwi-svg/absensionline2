@@ -157,27 +157,3 @@ html.dark .ws-saklar input { background: #475569; }
 .ws-item.is-nanti:not(.is-berikut):hover { transform: none; border-color: var(--ra-border); box-shadow: none; }
 
 
-/* ---------- layar "Lihat Jadwal": jadwal pengajian mendatang di dalam layar kartu ---------- */
-.ws-layar-jadwal {
-    position: absolute; inset: 0; display: flex; flex-direction: column; color: #fff;
-    background:
-        radial-gradient(ellipse at 50% 120%, rgba(52, 211, 153, .3), transparent 60%),
-        linear-gradient(160deg, #065f46 0%, #047857 45%, #064e3b 100%);
-}
-.ws-layar-jadwal[hidden] { display: none !important; }
-.ws-jadwal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 22px; border-bottom: 1px solid rgba(255, 255, 255, .15); }
-.ws-jadwal-head b { font-size: 17px; font-weight: 800; color: #fff !important; }
-.ws-jadwal-semua { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff !important; background: rgba(255, 255, 255, .15); }
-.ws-jadwal-semua:hover { background: rgba(255, 255, 255, .25); }
-.ws-jadwal-isi { flex: 1; overflow-y: auto; padding: 6px 12px 12px; }
-.ws-jadwal-baris { display: flex; align-items: center; gap: 14px; padding: 12px 10px; border-radius: 12px; color: #fff !important; transition: background-color .15s; }
-.ws-jadwal-baris + .ws-jadwal-baris { border-top: 1px solid rgba(255, 255, 255, .1); }
-.ws-jadwal-baris:hover { background: rgba(255, 255, 255, .1); }
-.ws-jadwal-tgl { flex: none; width: 50px; height: 50px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; background: #fff; }
-.ws-jadwal-tgl b { font-size: 18px; font-weight: 800; color: #047857 !important; }
-.ws-jadwal-tgl small { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #059669 !important; }
-.ws-jadwal-teks { flex: 1; min-width: 0; }
-.ws-jadwal-teks b { display: block; font-size: 15px; font-weight: 800; color: #fff !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ws-jadwal-teks small { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, .82) !important; }
-.ws-jadwal-kosong { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .8); }
-[data-ws="lihat-jadwal"][hidden] { display: none !important; }

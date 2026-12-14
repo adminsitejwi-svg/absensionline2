@@ -7,10 +7,12 @@
 @section('subtitle', 'Waktu sholat sesuai lokasi Anda dan jadwal pengajian mendatang')
 @section('icon', 'ti-home')
 
+@push('head-sebelum-tema')
+    @include('partials.rfo-assets')
+@endpush
+
 @section('content')
-    {{-- satu kartu: waktu sholat (jam, adzan otomatis) + jadwal pengajian mendatang lewat tombol "Lihat Jadwal" --}}
-    @include('partials.waktu-sholat', [
-        'semuaUrl' => route('administrator.jadwal.index'),
-        'barisUrl' => fn ($j) => route('administrator.jadwal.show', $j),
-    ])
+    {{-- kartu Waktu Sholat (jam, adzan otomatis), lalu tabel Jadwal Pengajian Mendatang terpisah --}}
+    @include('partials.waktu-sholat')
+    @include('partials.jadwal-mendatang-tabel', ['semuaUrl' => route('administrator.jadwal.index'), 'peran' => 'administrator'])
 @endsection

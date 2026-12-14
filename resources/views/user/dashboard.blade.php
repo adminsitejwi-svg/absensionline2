@@ -26,12 +26,14 @@
     ];
 @endphp
 
+@push('head-sebelum-tema')
+    @include('partials.rfo-assets')
+@endpush
+
 @section('content')
-        {{-- satu kartu: waktu sholat (jam, adzan otomatis) + jadwal pengajian mendatang lewat tombol "Lihat Jadwal" --}}
-    @include('partials.waktu-sholat', [
-        'semuaUrl' => route('user.absensi.index'),
-        'barisUrl' => fn ($j) => route('user.absensi.index'),
-    ])
+    {{-- kartu Waktu Sholat (jam, adzan otomatis), lalu tabel Jadwal Pengajian Mendatang terpisah --}}
+    @include('partials.waktu-sholat')
+    @include('partials.jadwal-mendatang-tabel', ['semuaUrl' => route('user.absensi.index'), 'peran' => 'user'])
 
     <!-- ===== KARTU UTAMA ===== -->
     <div class="db-hero-grid">

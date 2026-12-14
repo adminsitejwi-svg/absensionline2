@@ -1,11 +1,11 @@
-{{-- Kartu Waktu Sholat & Jadwal Pengajian (dashboard admin & jamaah), satu kartu.
+{{-- Kartu Waktu Sholat (dashboard admin & jamaah). Jadwal pengajian mendatang ada di kartu tabel terpisah
+     (partials/jadwal-mendatang-tabel).
      Layar 16:9 dengan jam di tengah. Jam & tanggal mengikuti perangkat (Windows/HP); waktu sholat dihitung
      dari titik lokasi pengguna (GPS, atau pilihan Provinsi -> Kabupaten/Kota dari 514 kabupaten/kota di
      public/assets/theme/wilayah-indonesia.js) oleh public/assets/theme/adzan.js.
      - Saat masuk waktu adzan, jam di layar otomatis berubah menjadi video adzan ([data-adzan-panggung]).
      - Kotak waktu yang SUDAH lewat bisa diklik untuk memutar adzannya; yang belum tiba menunggu waktunya.
-     - Tombol "Lihat Jadwal" mengubah layar menjadi daftar jadwal pengajian mendatang ([data-ws-layar]).
-     Parameter: $jadwalMendatang, $semuaUrl (Lihat Semua), $barisUrl (fn ($jadwal) => url baris). --}}
+     Tanpa parameter. --}}
 <div class="db-card ws-card" id="waktuSholat" data-adzan-kartu>
     <div class="ws-atas">
         <div class="ws-judul">
@@ -30,43 +30,13 @@
         </div>
     </div>
 
-    {{-- LAYAR: jam di tengah; berubah menjadi video saat adzan, atau daftar jadwal lewat "Lihat Jadwal" --}}
+    {{-- LAYAR: jam di tengah; berubah menjadi video saat adzan --}}
     <div class="ws-panggung" data-adzan-panggung>
         <div class="ws-layar-jam" data-adzan-jam>
             <div class="ws-zona" data-ws="zona">&nbsp;</div>
             <div class="ws-jam" data-ws="jam">--:--:--</div>
             <div class="ws-tgl" data-ws="tanggal">&nbsp;</div>
             <div class="ws-menuju" data-ws="menuju">Tentukan titik lokasi agar waktu sholat sesuai dengan tempat Anda berada.</div>
-        </div>
-
-        {{-- JADWAL PENGAJIAN MENDATANG (tampil lewat tombol "Lihat Jadwal") --}}
-        <div class="ws-layar-jadwal" data-ws-layar="jadwal" hidden>
-            <div class="ws-jadwal-head">
-                <b>Jadwal Pengajian Mendatang</b>
-                <a href="{{ $semuaUrl }}" class="ws-jadwal-semua">Lihat Semua</a>
-            </div>
-            <div class="ws-jadwal-isi">
-                @forelse ($jadwalMendatang as $j)
-                    <a href="{{ $barisUrl($j) }}" class="ws-jadwal-baris" title="{{ $j->nama_pengajian }}">
-                        <span class="ws-jadwal-tgl">
-                            <b>{{ $j->tanggal->format('d') }}</b>
-                            <small>{{ $j->tanggal->translatedFormat('M') }}</small>
-                        </span>
-                        <span class="ws-jadwal-teks">
-                            <b>{{ $j->nama_pengajian }}</b>
-                            <small>
-                                {{ $j->tanggal->isToday() ? 'Hari ini' : ($j->tanggal->isTomorrow() ? 'Besok' : $j->tanggal->translatedFormat('l')) }}
-                                · Kajian {{ $j->jam('jam_mulai') }}–{{ $j->jam('jam_selesai') }}
-                                · Absensi {{ $j->jam('absensi_mulai') }}–{{ $j->jam('absensi_selesai') }}
-                                · {{ $j->lokasi }}
-                            </small>
-                        </span>
-                        @include('partials.badge', ['status' => $j->status === 'aktif' && $j->tanggal->isToday() ? $j->statusJendelaAbsensi() : $j->status])
-                    </a>
-                @empty
-                    <div class="ws-jadwal-kosong">Belum ada jadwal pengajian mendatang</div>
-                @endforelse
-            </div>
         </div>
 
         {{-- diisi adzan.js: video polos + satu tombol suara (Bisukan / Bunyikan) --}}
@@ -78,7 +48,6 @@
     <div class="ws-kaki">
         <label class="ws-saklar"><input type="checkbox" data-ws="aktif"> Adzan otomatis</label>
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="ws-btn" data-ws="lihat-jadwal">Lihat Jadwal</button>
             <button type="button" class="ws-btn" data-ws="tes">Tes Adzan</button>
             <button type="button" class="ws-btn is-hijau" data-adzan-kembali hidden>Kembali ke Jam</button>
         </div>
@@ -92,10 +61,6 @@
         (function() {
             const kartu = document.getElementById('waktuSholat');
             const el = (n) => kartu.querySelector('[data-ws="' + n + '"]');
-            const panggung = kartu.querySelector('[data-adzan-panggung]');
-            const layarJam = kartu.querySelector('[data-adzan-jam]');
-            const layarJadwal = kartu.querySelector('[data-ws-layar="jadwal"]');
-            const tombolKembali = kartu.querySelector('[data-adzan-kembali]');
             const dua = (n) => String(n).padStart(2, '0');
             const fTanggal = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -158,24 +123,6 @@
                 el('aktif').checked = A.aktif();
                 el('aktif').addEventListener('change', function() { A.setAktif(this.checked); });
                 el('tes').addEventListener('click', () => A.putar('tes', null));
-
-                // ---- Lihat Jadwal: layar jam berubah menjadi daftar jadwal pengajian ----
-                el('lihat-jadwal').addEventListener('click', () => {
-                    A.kembaliKeJam(); // video yang sedang diputar dihentikan dulu
-                    layarJam.hidden = true;
-                    layarJadwal.hidden = false;
-                    tombolKembali.hidden = false;
-                    el('lihat-jadwal').hidden = true;
-                });
-                // Kembali ke Jam (juga dipakai adzan.js untuk menghentikan video)
-                tombolKembali.addEventListener('click', () => {
-                    layarJadwal.hidden = true;
-                    el('lihat-jadwal').hidden = false;
-                    if (!panggung.classList.contains('is-adzan')) {
-                        layarJam.hidden = false;
-                        tombolKembali.hidden = true;
-                    }
-                });
 
                 // ---- kotak waktu sholat: yang sudah lewat bisa diklik untuk memutar adzannya;
                 //      yang belum tiba tidak diputar (adzan menunggu waktunya di titik lokasi pengguna) ----
