@@ -6,11 +6,16 @@
 @section('subtitle', 'Akun jamaah, status akun, dan data Face ID')
 @section('icon', 'ti-users')
 
+{{-- tambah & hapus akun khusus role Administrator (lihat Hak Akses) --}}
+@php $bolehKelola = \App\Support\HakAkses::boleh(auth()->user(), 'administrator.users.store'); @endphp
+
+@if ($bolehKelola)
 @section('aksi')
     <a href="{{ route('administrator.users.create') }}" class="rfo-btn rfo-btn-blue">
         <i class="ti ti-plus"></i> Tambah Akun
     </a>
 @endsection
+@endif
 
 @push('head-sebelum-tema')
     @include('partials.rfo-assets')
@@ -69,7 +74,7 @@
                                     <td data-order="{{ (int) substr(strrchr((string) $u->kode_pengguna, '-'), 1) }}"><span class="table-chip">{{ $u->kode_pengguna ?? '-' }}</span></td>
                                     <td class="font-medium">{{ $u->nama }}</td>
                                     <td>{{ $u->no_hp ?? '-' }}</td>
-                                    <td>{{ $u->isAdministrator() ? 'Administrator' : 'Jamaah' }}</td>
+                                    <td>{{ $u->roleAkses?->nama ?? ($u->isAdministrator() ? 'Administrator' : 'Jamaah') }}</td>
                                     <td>
                                         @if ($u->faceTemplate?->status)
                                             <span class="badge badge-aktif"><i class="ti ti-face-id"></i> Terdaftar</span>
@@ -101,11 +106,13 @@
                                                     data-url="{{ route('administrator.users.status', $u) }}" data-method="PATCH">
                                                     <i class="ti {{ $u->status ? 'ti-user-off' : 'ti-user-check' }}"></i> <span>{{ $u->status ? 'Nonaktifkan' : 'Aktifkan' }}</span>
                                                 </button>
+                                                @if ($bolehKelola)
                                                 <button type="button" class="btn btn-sm btn-danger" title="Hapus"
                                                     onclick="konfirmasiAksi(this, 'Hapus Pengguna?', @js('Akun ' . $u->nama . ' beserta ' . $u->absensi_count . ' data absensi & data wajahnya akan dihapus dan tidak dapat dikembalikan.'), 'Ya, Hapus!')"
                                                     data-url="{{ route('administrator.users.destroy', $u) }}" data-method="DELETE">
                                                     <i class="ti ti-trash"></i> <span>Hapus</span>
                                                 </button>
+                                                @endif
                                             @endunless
                                             @if ($diriSendiri && ! $u->faceTemplate)
                                                 -

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\HakAkses;
 use App\Support\Penomoran;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -21,6 +23,8 @@ class User extends Authenticatable
         'role',
         'status',
         'kode_pengguna',
+        'role_id',
+        'akses_khusus',
     ];
 
     protected $hidden = [
@@ -33,6 +37,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'status' => 'boolean',
+            'akses_khusus' => 'boolean',
         ];
     }
 
@@ -44,6 +49,11 @@ class User extends Authenticatable
         static::creating(function (User $user): void {
             if (! $user->kode_pengguna) {
                 $user->kode_pengguna = self::buatKode($user->nama);
+            }
+
+            // akun baru tanpa role hak akses: role bawaan sesuai jenis login
+            if (! $user->role_id && HakAkses::tersedia()) {
+                $user->role_id = Role::bawaan((string) ($user->role ?: 'user'))?->id;
             }
         });
     }
@@ -99,6 +109,12 @@ class User extends Authenticatable
         return $nomor === '' ? null : $nomor;
     }
 
+    /** role hak akses (users.role tetap = jenis login administrator / user) */
+    public function roleAkses(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role_id');
+    }
+
     public function faceTemplate(): HasOne
     {
         return $this->hasOne(FaceTemplate::class, 'user_id');
@@ -141,7 +157,9 @@ class User extends Authenticatable
 
     public function dashboardRoute(): string
     {
-        return $this->isAdministrator() ? 'administrator.dashboard' : 'user.dashboard';
+        // Beranda, atau halaman pertama yang boleh dibuka bila Beranda tidak dicentang di Hak Akses
+        return \App\Support\HakAkses::halamanAwal($this)
+            ?? ($this->isAdministrator() ? 'administrator.dashboard' : 'user.dashboard');
     }
 
     public function getNameAttribute(): string

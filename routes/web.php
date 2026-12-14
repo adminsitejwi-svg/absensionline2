@@ -9,7 +9,9 @@ use App\Http\Controllers\Administrator\JadwalController;
 use App\Http\Controllers\Administrator\UserController;
 use App\Http\Controllers\Administrator\AbsensiController as AdminAbsensiController;
 use App\Http\Controllers\Administrator\ActivityLogController;
+use App\Http\Controllers\Administrator\HakAksesController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RequestController;
 use App\Http\Controllers\AbsenWakilController;
 use App\Http\Controllers\User\AbsensiController as UserAbsensiController;
 
@@ -40,7 +42,8 @@ Route::post('/{peran}/logout', [
 ])->where('peran', 'administrator|user')->middleware('peran')->name('logout');
 
 // Administrator
-Route::middleware(['peran:administrator', 'role:administrator'])
+// akses: halaman yang tidak dicentang di Hak Akses ditolak (lihat config/hak_akses.php)
+Route::middleware(['peran:administrator', 'role:administrator', 'akses'])
     ->prefix('administrator')
     ->name('administrator.')
     ->group(function () {
@@ -88,10 +91,16 @@ Route::middleware(['peran:administrator', 'role:administrator'])
 
         // Log aktivitas
         Route::get('/log', [ActivityLogController::class, 'index'])->name('log.index');
+
+        // Hak Akses: role & halaman per role / per akun (khusus role Administrator)
+        Route::get('/hak-akses', [HakAksesController::class, 'index'])->name('hak-akses.index');
+        Route::post('/hak-akses/role', [HakAksesController::class, 'saveRole'])->name('hak-akses.role.save');
+        Route::delete('/hak-akses/role/{role}', [HakAksesController::class, 'deleteRole'])->name('hak-akses.role.delete');
+        Route::post('/hak-akses/akun', [HakAksesController::class, 'saveAkun'])->name('hak-akses.akun.save');
     });
 
 // User
-Route::middleware(['peran:user', 'role:user'])
+Route::middleware(['peran:user', 'role:user', 'akses'])
     ->prefix('user')
     ->name('user.')
     ->group(function () {
@@ -123,9 +132,9 @@ Route::middleware(['peran:user', 'role:user'])
         Route::delete('/absen-wakil/{wakil}', [AbsenWakilController::class, 'destroy'])->name('wakil.destroy');
     });
 
-// Profile (semua role): lihat & ubah akun, ganti password, daftar wajah (Face ID)
+// Profile: lihat & ubah akun, ganti password, daftar wajah (Face ID); dibuka sesuai Hak Akses (Informasi > Profile)
 // alamat: /administrator/profile atau /user/profile
-Route::middleware(['peran', 'role:administrator,user'])
+Route::middleware(['peran', 'role:administrator,user', 'akses'])
     ->prefix('{peran}/profile')
     ->where(['peran' => 'administrator|user'])
     ->name('profile.')
@@ -137,4 +146,31 @@ Route::middleware(['peran', 'role:administrator,user'])
             ->middleware('throttle:10,1')
             ->name('wajah.store');
         Route::delete('/wajah', [ProfileController::class, 'destroyFace'])->name('wajah.destroy');
+    });
+
+// Request (Informasi > Request, di bawah Hak Akses) — form buatan Administrator, mengikuti dev.jwi.id
+// alamat: /administrator/request/... atau /user/request/...
+// - index, isi, kirim, file   : semua akun (hanya request yang ditujukan ke akunnya)
+// - kelola.*                  : khusus role Administrator, hanya request buatannya sendiri
+// - tangani.*                 : penanggung jawab request (role Administrator, dicek di controller)
+Route::middleware(['peran', 'role:administrator,user', 'akses'])
+    ->prefix('{peran}/request')
+    ->where(['peran' => 'administrator|user'])
+    ->name('request.')
+    ->group(function () {
+        Route::get('/', [RequestController::class, 'index'])->name('index');
+        Route::get('/isi/{id}', [RequestController::class, 'isi'])->whereNumber('id')->name('isi');
+        Route::post('/kirim/{id}', [RequestController::class, 'kirim'])->whereNumber('id')->middleware('throttle:20,1')->name('kirim');
+        Route::get('/file/{jawaban}/{fid}', [RequestController::class, 'file'])->whereNumber('jawaban')->name('file');
+
+        Route::get('/kelola/buat', [RequestController::class, 'buat'])->name('kelola.buat');
+        Route::get('/kelola/{id}/ubah', [RequestController::class, 'ubah'])->whereNumber('id')->name('kelola.ubah');
+        Route::post('/kelola', [RequestController::class, 'simpan'])->name('kelola.simpan');
+        Route::delete('/kelola/{id}', [RequestController::class, 'hapus'])->whereNumber('id')->name('kelola.hapus');
+        Route::patch('/kelola/{id}/status', [RequestController::class, 'status'])->whereNumber('id')->name('kelola.status');
+        Route::get('/kelola/{id}/jawaban', [RequestController::class, 'jawaban'])->whereNumber('id')->name('kelola.jawaban');
+        // penanggung jawab (akun role Administrator, dipilih pembuat setelah request ditutup): Approve -> Resolved / Batalkan
+        Route::post('/kelola/{id}/pj', [RequestController::class, 'pilihPj'])->whereNumber('id')->name('kelola.pj');
+        Route::get('/tangani/{id}', [RequestController::class, 'tangani'])->whereNumber('id')->name('tangani.show');
+        Route::post('/tangani/proses', [RequestController::class, 'proses'])->name('tangani.proses');
     });

@@ -40,6 +40,25 @@
 
 @php
     $user = auth()->user();
+
+    // ===== Request (Informasi > Request) =====
+    // badge jumlah request yang belum diisi + jawaban yang menunggu approve / resolve (penanggung jawab),
+    // dan pengingat di halaman yang dipilih Administrator pada request tersebut
+    $rqTertunda = \App\Support\RequestForm::tertunda((int) $user->id);
+    $rqTugas = \App\Support\RequestForm::tugasPj((int) $user->id);
+    $rqRute = request()->route()?->getName();
+    $rqDiHalaman = str_starts_with((string) $rqRute, 'request.') ? [] : array_values(array_filter(
+        $rqTertunda,
+        fn ($r) => $r['halaman'] && \App\Support\RequestForm::ruteCocok($r['halaman'], $rqRute)
+    ));
+    $rqPengingat = array_map(fn ($r) => [
+        'url' => route('request.isi', $r['id']),
+        'judul' => $r['judul'],
+        'batas' => $r['batas_waktu'] ? \Illuminate\Support\Carbon::parse($r['batas_waktu'])->format('d M Y H:i') : '',
+        'revisi' => $r['status_jawaban'] === 'revisi',
+    ], $rqDiHalaman);
+    $itemRequest = ['route' => 'request.index', 'label' => 'Request', 'icon' => 'ti-forms', 'badge' => count($rqTertunda) + $rqTugas];
+
     $menu = $user->isAdministrator()
         ? [
             'Halaman Utama' => [
@@ -62,6 +81,8 @@
             ],
             'Informasi' => [
                 ['route' => 'administrator.log.index', 'label' => 'Log Aktivitas', 'icon' => 'ti-history'],
+                ['route' => 'administrator.hak-akses.index', 'label' => 'Hak Akses', 'icon' => 'ti-shield-lock'],
+                $itemRequest,
             ],
         ]
         : [
@@ -76,7 +97,16 @@
             'Akun' => [
                 ['route' => 'profile.index', 'label' => 'Profile', 'icon' => 'ti-user-circle'],
             ],
+            'Informasi' => [
+                $itemRequest,
+            ],
         ];
+
+    // menu yang tidak dicentang di Hak Akses disembunyikan (kelompok kosong ikut hilang)
+    $menu = collect($menu)
+        ->map(fn ($items) => array_values(array_filter($items, fn ($item) => \App\Support\HakAkses::boleh($user, $item['route']))))
+        ->filter()
+        ->all();
 @endphp
 
 <body class="text-[#065f46]">
@@ -100,6 +130,9 @@
                                 class="pc-link flex items-center gap-3 px-6 py-2.5 text-[14px] hover:text-white relative">
                                 <span class="pc-micon w-5"><i class="ti {{ $item['icon'] }}"></i></span>
                                 <span class="pc-mtext">{{ $item['label'] }}</span>
+                                @if (! empty($item['badge']))
+                                    <b class="ra-menu-badge" title="Request yang belum diisi / menunggu approve dan resolve">{{ $item['badge'] }}</b>
+                                @endif
                             </a>
                         </li>
                     @endforeach
@@ -219,6 +252,44 @@
                 .observe(sb, { attributes: true, attributeFilter: ['class'] });
         })();
     </script>
+    @if ($rqDiHalaman)
+        {{-- pengingat request untuk halaman ini (dipilih Administrator saat membuat request), sama dengan dev.jwi.id --}}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var daftar = @json($rqPengingat);
+                var kunci = 'rq-tutup-' + location.pathname;
+                try { if (sessionStorage.getItem(kunci)) return; } catch (e) {}
+                var gelap = document.documentElement.classList.contains('dark');
+                var box = document.createElement('div');
+                box.setAttribute('role', 'status');
+                box.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:3000;width:340px;max-width:calc(100vw - 32px);' +
+                    'border-radius:14px;box-shadow:0 18px 45px rgba(15,23,42,.25);overflow:hidden;font-size:13px;' +
+                    (gelap ? 'background:#263240;color:#e2e8f0;border:1px solid rgba(255,255,255,.1)' : 'background:#fff;color:#065f46;border:1px solid #d1fae5');
+                var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+                var isi = '<div style="display:flex;align-items:center;gap:8px;padding:12px 14px;background:#078148;color:#fff;font-weight:700">' +
+                    '<i class="ti ti-forms" style="font-size:18px;color:#fff"></i><span style="flex:1;color:#fff">Ada ' + daftar.length + ' request untuk halaman ini</span>' +
+                    '<button type="button" aria-label="Tutup" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1">&times;</button></div>' +
+                    '<div style="padding:8px 14px 12px">';
+                daftar.forEach(function (r) {
+                    isi += '<a href="' + esc(r.url) + '" style="display:block;padding:8px 0;border-bottom:1px dashed ' + (gelap ? 'rgba(255,255,255,.1)' : '#d1fae5') + ';color:inherit;text-decoration:none">' +
+                        '<b style="display:block">' + esc(r.judul) + '</b>' +
+                        '<span style="font-size:12px;opacity:.75">' + (r.revisi ? '<span style="color:#f59e0b;font-weight:600">Perlu revisi</span> · ' : '') +
+                        (r.batas ? 'Batas ' + esc(r.batas) : 'Tanpa batas waktu') + '</span>' +
+                        '<span style="display:block;margin-top:4px;color:' + (gelap ? '#6ee7b7' : '#078148') + ';font-weight:600">Isi sekarang &rarr;</span></a>';
+                });
+                box.innerHTML = isi + '</div>';
+                box.querySelector('button').addEventListener('click', function () {
+                    try { sessionStorage.setItem(kunci, '1'); } catch (e) {}
+                    box.remove();
+                });
+                document.body.appendChild(box);
+            });
+        </script>
+    @endif
+    <style>
+        /* badge merah jumlah request di menu sidebar */
+        .ra-menu-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #fff !important; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    </style>
     @stack('scripts')
 </body>
 

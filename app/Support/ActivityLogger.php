@@ -27,6 +27,8 @@ class ActivityLogger
         'face_templates' => 'Face ID',
         'profile' => 'Profile',
         'auth' => 'Login',
+        'roles' => 'Hak Akses',
+        'request_form' => 'Request',
     ];
 
     public static function log(

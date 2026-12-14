@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AksesHalaman;
 use App\Http\Middleware\PeranMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'peran' => PeranMiddleware::class,
+            'akses' => AksesHalaman::class,
         ]);
 
         // Akses lewat ngrok (https): percayai header X-Forwarded-* agar link, CSS & JS

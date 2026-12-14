@@ -35,6 +35,12 @@ class LoginController extends Controller
         }
 
         if ($akun && $akun->status && Hash::check($credentials['password'], $akun->password)) {
+            if (\App\Support\HakAkses::halamanAwal($akun) === null) {
+                return back()->withInput($request->only('nama'))->withErrors([
+                    'nama' => 'Akun Anda belum diberi hak akses ke halaman mana pun. Silakan hubungi Administrator.',
+                ]);
+            }
+
             // login disimpan pada guard sesuai role, sehingga akun role lain di browser yang sama tetap login
             $peran = $akun->isAdministrator() ? 'administrator' : 'user';
 

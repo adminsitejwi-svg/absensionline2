@@ -58,10 +58,20 @@
 
                     <div class="rf-group">
                         <label class="rf-label" for="role"><i class="ti ti-shield-lock" style="color:#7c3aed"></i> Daftar Sebagai</label>
-                        <select id="role" name="role" class="rf-input">
-                            <option value="user" @selected(old('role', 'user') === 'user')>Jamaah</option>
-                            <option value="administrator" @selected(old('role') === 'administrator')>Administrator</option>
-                        </select>
+                        @if ($roles->isNotEmpty())
+                            {{-- role dari halaman Hak Akses; jenis login akun mengikuti role --}}
+                            @php $roleAwal = old('role_id', $roles->firstWhere('peran', 'user')?->id); @endphp
+                            <select id="role" name="role_id" class="rf-input">
+                                @foreach ($roles as $r)
+                                    <option value="{{ $r->id }}" @selected((int) $roleAwal === $r->id)>{{ $r->nama }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <select id="role" name="role" class="rf-input">
+                                <option value="user" @selected(old('role', 'user') === 'user')>Jamaah</option>
+                                <option value="administrator" @selected(old('role') === 'administrator')>Administrator</option>
+                            </select>
+                        @endif
                     </div>
 
                     <div class="rf-group">

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Administrator;
 use App\Http\Controllers\Controller;
 use App\Models\FaceTemplate;
 use App\Models\JadwalPengajian;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\ActivityLogger;
+use App\Support\HakAkses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -20,7 +22,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::query()
-            ->with('faceTemplate')
+            ->with(HakAkses::tersedia() ? ['faceTemplate', 'roleAkses'] : ['faceTemplate'])
             ->withCount('absensi')
             ->orderBy('nama')
             ->get();
@@ -33,7 +35,9 @@ class UserController extends Controller
      */
     public function create()
     {
-        return view('administrator.users.create');
+        $roles = HakAkses::tersedia() ? Role::orderByDesc('is_admin')->orderBy('peran')->orderBy('nama')->get() : collect();
+
+        return view('administrator.users.create', compact('roles'));
     }
 
     public function store(Request $request)
@@ -47,7 +51,9 @@ class UserController extends Controller
             'nama' => ['required', 'string', 'max:150', 'unique:users,nama'],
             'no_hp' => ['required', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,no_hp'],
             'password' => ['required', 'confirmed', 'min:8'],
-            'role' => ['required', Rule::in(['administrator', 'user'])],
+            // role hak akses (halaman Hak Akses); "role" lama tetap diterima: administrator / user
+            'role_id' => ['nullable', 'integer', 'exists:roles,id'],
+            'role' => ['required_without:role_id', 'nullable', Rule::in(['administrator', 'user'])],
         ], [
             'nama.required' => 'Nama lengkap wajib diisi',
             'nama.unique' => 'Nama lengkap sudah digunakan oleh akun lain (nama digunakan untuk login).',
@@ -58,6 +64,13 @@ class UserController extends Controller
             'password.min' => 'Password minimal 8 karakter',
             'password.confirmed' => 'Konfirmasi password tidak sama',
         ]);
+
+        // jenis login (users.role) mengikuti role yang dipilih
+        if (! empty($data['role_id'])) {
+            $data['role'] = Role::find($data['role_id'])->peran;
+        } else {
+            unset($data['role_id']);
+        }
 
         $user = User::create($data + ['status' => true]);
 
@@ -92,7 +105,7 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
         }
 
-        if ($user->isAdministrator() && User::where('role', 'administrator')->count() <= 1) {
+        if (HakAkses::isAdmin($user) && User::where('role', 'administrator')->get()->filter(fn ($u) => HakAkses::isAdmin($u))->count() <= 1) {
             return back()->with('error', 'Administrator terakhir tidak dapat dihapus.');
         }
 
