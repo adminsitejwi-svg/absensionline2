@@ -109,6 +109,70 @@ class JadwalPengajian extends Model
         return $waktuAbsen->lte($this->waktu('batas_terlambat')) ? 'hadir' : 'terlambat';
     }
 
+    /**
+     * Teks agenda siap tempel ke WhatsApp (tombol Copy di Jadwal Pengajian).
+     */
+    public function teksAgenda(): string
+    {
+        $tebal = fn (string $teks): string => '*' . trim(str_replace('*', '', $teks)) . '*';
+
+        $baris = [
+            '📅 *AGENDA MUDA-MUDI KELOMPOK* 📅',
+            '',
+            $tebal($this->nama_pengajian),
+            '',
+            '🗓️ : ' . $tebal($this->tanggal->locale('id')->translatedFormat('l, d/m/Y')),
+            '⏰ : *' . str_replace(':', '.', $this->jam('jam_mulai')) . ' - selesai*',
+            '🕌 : ' . $tebal($this->lokasi),
+        ];
+
+        if ($materi = $this->materiAgenda()) {
+            $baris[] = '📚 : ' . $materi;
+        }
+
+        return implode("\n", [
+            ...$baris,
+            '',
+            '_*Semoga Alloh paring Aman, Selamat, Lancar, Barokah*_',
+            '*اَلْحَمْدُلِلّهِ جَزَاكُمُ اللّهُ خَيْرَا*',
+        ]);
+    }
+
+    /**
+     * Keterangan jadwal sebagai daftar materi: satu baris = satu poin. Bila ada baris berawalan "-",
+     * baris tanpa "-" dianggap lanjutan poin di atasnya. Poin "Nb" tidak ditebalkan.
+     */
+    private function materiAgenda(): string
+    {
+        $semua = preg_split('/\R/u', str_replace('*', '', (string) $this->keterangan));
+        $semua = array_values(array_filter(array_map('trim', $semua), fn (string $b): bool => trim($b, '- ') !== ''));
+        $adaPoin = (bool) preg_grep('/^-/', $semua);
+
+        $hasil = '';
+        $poin = 0;
+
+        foreach ($semua as $urutan => $teks) {
+            $lanjutan = $adaPoin && $urutan > 0 && ! str_starts_with($teks, '-');
+            $teks = ltrim($teks, '- ');
+            $isi = preg_match('/^nb\b/i', $teks) ? $teks : "*{$teks}*";
+
+            if ($lanjutan) {
+                $hasil .= "\n          {$isi}";
+
+                continue;
+            }
+
+            // spasi pada baris kosong & awal poin mengikuti format pesan yang dipakai kelompok
+            $hasil .= match ($poin++) {
+                0 => "- {$isi}",
+                1 => "\n     \n        - {$isi}",
+                default => "\n      \n        - {$isi}",
+            };
+        }
+
+        return $hasil;
+    }
+
     public function scopeUntukUser($query, int $userId)
     {
         return $query->whereHas('peserta', fn ($q) => $q->where('user_id', $userId));

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-{{-- Daftar jadwal pengajian (gaya tabel dev.jwi.id). Aksi: Edit / Hapus / View (pop-up data jadwal) / Rekap (halaman rekap jadwal) --}}
+{{-- Daftar jadwal pengajian (gaya tabel dev.jwi.id). Aksi: Edit / Hapus / View (pop-up data jadwal) / Rekap (halaman rekap jadwal) / Copy (teks agenda WhatsApp) --}}
 
 @section('title', 'Jadwal Pengajian')
 @section('subtitle', 'Kelola jadwal, waktu absensi, dan peserta pengajian')
@@ -99,6 +99,7 @@
                                             </button>
                                             <button type="button" class="btn btn-sm btn-info" title="View" data-row='@json($data)' onclick="lihatJadwal(JSON.parse(this.dataset.row))"><i class="ti ti-eye"></i> <span>View</span></button>
                                             <a href="{{ route('administrator.jadwal.show', $item) }}" class="btn btn-sm btn-warning" title="Rekap"><i class="ti ti-report-analytics"></i> <span>Rekap</span></a>
+                                            <button type="button" class="btn btn-sm btn-success" title="Copy Jadwal" data-teks="{{ $item->teksAgenda() }}" onclick="salinJadwal(this.dataset.teks)"><i class="ti ti-copy"></i> <span>Copy</span></button>
                                         </div>
                                     </td>
                                     <td class="wrap">
@@ -171,6 +172,27 @@
                 `<div class="${lebar ? 'lebar' : ''}"><div class="lbl">${escapeHtml(label)}</div><div class="val">${escapeHtml(nilai === '' || nilai == null ? '-' : nilai)}</div></div>`
             ).join('');
             bukaModal('viewModal');
+        }
+
+        // Copy: teks agenda siap ditempel ke WhatsApp
+        async function salinJadwal(teks) {
+            let berhasil = false;
+            try {
+                await navigator.clipboard.writeText(teks);
+                berhasil = true;
+            } catch (e) {
+                // alamat http biasa (bukan localhost / https) tidak punya navigator.clipboard
+                const kotak = document.createElement('textarea');
+                kotak.value = teks;
+                kotak.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+                document.body.appendChild(kotak);
+                kotak.select();
+                berhasil = document.execCommand('copy');
+                kotak.remove();
+            }
+            berhasil
+                ? notifAtas('Jadwal berhasil disalin', 'Silakan tempel di WhatsApp.', 'ti-copy')
+                : notifAtas('Jadwal gagal disalin', 'Browser menolak akses salin. Silakan coba kembali.', 'ti-alert-circle');
         }
 
         function hapusJadwal(tombol) {

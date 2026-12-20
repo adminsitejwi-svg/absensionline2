@@ -84,6 +84,7 @@
             <div>
                 <label class="mb-1 block text-sm font-medium">Keterangan (opsional)</label>
                 <textarea name="keterangan" rows="3" class="{{ $input }}" placeholder="Pemateri, tema, dll.">{{ old('keterangan', $jadwal->keterangan) }}</textarea>
+                <p class="mt-2 text-xs text-slate-600">Tulis satu materi per baris. Isi ini tampil sebagai daftar 📚 pada teks Copy Jadwal.</p>
             </div>
         </section>
 
