@@ -11,11 +11,6 @@ class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function descriptor(): array
-    {
-        return array_map(fn ($i) => round(cos($i) * 0.1, 6), range(0, 127));
-    }
-
     public function test_profile_page_opens_for_admin_and_jamaah(): void
     {
         foreach (['administrator', 'user'] as $role) {
@@ -24,27 +19,8 @@ class ProfileTest extends TestCase
             $this->actingAs($user)->get(route('profile.index'))
                 ->assertOk()
                 ->assertSee($user->nama)
-                ->assertSee('Face ID');
+                ->assertDontSee('Face ID');
         }
-    }
-
-    public function test_old_face_url_redirects_to_profile(): void
-    {
-        $this->actingAs(User::factory()->create(['role' => 'user']))
-            ->get('/user/wajah')
-            ->assertRedirect('/user/profile');
-    }
-
-    public function test_admin_can_register_face_from_profile(): void
-    {
-        $admin = User::factory()->create(['role' => 'administrator']);
-
-        $this->actingAs($admin)
-            ->postJson(route('profile.wajah.store'), ['persetujuan' => 1, 'descriptors' => array_fill(0, 5, $this->descriptor())])
-            ->assertOk()
-            ->assertJson(['redirect' => route('profile.index')]);
-
-        $this->assertTrue($admin->fresh()->hasActiveFace());
     }
 
     public function test_update_profile_data(): void
@@ -92,24 +68,6 @@ class ProfileTest extends TestCase
         $this->assertStringContainsString('id="modalProfile" class="fixed inset-0 z-[2000] flex', $html);
         $this->assertStringContainsString('data-tab="password"', $html);
         $this->assertStringNotContainsString('<li>Password lama tidak sesuai.</li>', $html);
-    }
-
-    public function test_user_can_delete_own_face_and_register_again(): void
-    {
-        $user = User::factory()->create(['role' => 'user']);
-        $data = ['persetujuan' => 1, 'descriptors' => array_fill(0, 5, $this->descriptor())];
-
-        $this->actingAs($user)->postJson(route('profile.wajah.store'), $data)->assertOk();
-        $this->assertTrue($user->fresh()->hasActiveFace());
-
-        $this->actingAs($user)
-            ->delete(route('profile.wajah.destroy'))
-            ->assertSessionHas('success');
-        $this->assertFalse($user->fresh()->hasActiveFace());
-
-        // bisa mendaftar lagi (wajah lama sudah tidak dianggap milik akun lain)
-        $this->actingAs($user)->postJson(route('profile.wajah.store'), $data)->assertOk();
-        $this->assertTrue($user->fresh()->hasActiveFace());
     }
 
     public function test_guest_cannot_open_profile(): void

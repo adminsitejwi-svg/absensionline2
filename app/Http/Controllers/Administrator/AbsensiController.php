@@ -53,18 +53,18 @@ class AbsensiController extends Controller
         $baru = ! $absensi->exists;
         $lama = $absensi->getAttributes();
 
-        // Face ID khusus untuk yang HADIR: absensi Face ID hanya boleh berstatus hadir/terlambat.
-        // Bila diubah menjadi izin/sakit, metodenya menjadi manual & data verifikasi wajah dikosongkan.
+        // Hadir <-> Terlambat: metode asal dipertahankan. Perubahan lain & catatan baru menjadi manual.
         $statusHadir = in_array($data['status_kehadiran'], ['hadir', 'terlambat'], true);
-        $tetapFaceId = $absensi->exists && $absensi->metode_absensi === 'face_recognition' && $statusHadir;
+        $metodeTetap = $absensi->exists && ($absensi->status_kehadiran === $data['status_kehadiran']
+            || ($statusHadir && in_array($absensi->status_kehadiran, ['hadir', 'terlambat'], true)));
 
         $absensi->fill([
             'tanggal_absensi' => $jadwal->tanggal,
             'jam_absensi' => $statusHadir ? ($absensi->jam_absensi ?? now()) : null,
             'status_kehadiran' => $data['status_kehadiran'],
-            'metode_absensi' => $tetapFaceId ? 'face_recognition' : 'manual',
-            'confidence_score' => $tetapFaceId ? $absensi->confidence_score : null,
-            'liveness_status' => $tetapFaceId ? $absensi->liveness_status : null,
+            'metode_absensi' => $metodeTetap ? $absensi->metode_absensi : 'manual',
+            'confidence_score' => $metodeTetap ? $absensi->confidence_score : null,
+            'liveness_status' => $metodeTetap ? $absensi->liveness_status : null,
             'keterangan' => $data['keterangan'] ?? $absensi->keterangan,
         ])->save();
 

@@ -209,10 +209,10 @@
         'log aktivitas': ['ti-history', 'Riwayat Aktivitas'],
         'hak akses': ['ti-shield-lock', 'Role & Halaman'],
         'request': ['ti-forms', 'Form Permintaan'],
-        'absensi': ['ti-scan', 'Absen Face ID'],
+        'absensi': ['ti-clipboard-check', 'Isi Form Absensi'],
         'riwayat absensi': ['ti-clock-check', 'Kehadiran Saya'],
         'absensi diwakilkan': ['ti-users-plus', 'Catat Jamaah Lain'],
-        'profile': ['ti-user-circle', 'Akun Saya & Face ID']
+        'profile': ['ti-user-circle', 'Akun Saya']
     };
 
     // ikon judul halaman, berdasarkan alamat menu yang aktif (bagian terakhir URL, huruf kecil)
@@ -225,7 +225,7 @@
         'hak-akses': 'ti-shield-lock',
         'request': 'ti-forms',
         'riwayat': 'ti-clock-check',
-        'absen-saya': 'ti-scan',
+        'absen-saya': 'ti-clipboard-check',
         'absen-wakil': 'ti-users-plus',
         'profile': 'ti-user-circle'
     };
@@ -264,12 +264,12 @@
     var SECTION_ICON = {
         'halaman utama': 'ti-home',
         'pengajian': 'ti-calendar-event',
-        'absensi': 'ti-scan',
+        'absensi': 'ti-clipboard-check',
         'jamaah': 'ti-users',
         'informasi': 'ti-info-circle',
         'akun': 'ti-user-circle',
         'jamaah & akun': 'ti-users',
-        'absensi saya': 'ti-scan'
+        'absensi saya': 'ti-clipboard-check'
     };
 
     function enhanceSidebar() {

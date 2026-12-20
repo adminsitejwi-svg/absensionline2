@@ -68,7 +68,6 @@ class JadwalController extends Controller
         $wakil = AbsensiWakil::with('wakil')->where('jadwal_id', $jadwal->id)->latest('created_at')->get();
 
         $peserta = $jadwal->pesertaUsers()
-            ->with('faceTemplate')
             ->orderBy('nama')
             ->get()
             ->map(function (User $user) use ($absensi) {
@@ -190,7 +189,6 @@ class JadwalController extends Controller
     {
         return User::where('role', 'user')
             ->where('status', true)
-            ->with('faceTemplate')
             ->orderBy('nama')
             ->get();
     }

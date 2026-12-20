@@ -33,7 +33,7 @@
                                         @if ($peran === 'administrator')
                                             <a href="{{ route('administrator.jadwal.show', $j) }}" class="btn btn-sm btn-warning" title="Rekap"><i class="ti ti-report-analytics"></i> <span>Rekap</span></a>
                                         @elseif ($jendela === 'dibuka')
-                                            <a href="{{ route('user.absensi.scan', $j) }}" class="btn btn-sm btn-primary" title="Absen"><i class="ti ti-scan"></i> <span>Absen</span></a>
+                                            <a href="{{ route('user.absensi.form', $j) }}" class="btn btn-sm btn-primary" title="Absen"><i class="ti ti-clipboard-check"></i> <span>Absen</span></a>
                                         @else
                                             <a href="{{ route('user.absensi.index') }}" class="btn btn-sm btn-info" title="Lihat"><i class="ti ti-eye"></i> <span>Lihat</span></a>
                                         @endif

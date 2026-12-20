@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * - X-Frame-Options          : halaman tidak bisa ditanam di situs lain (mencegah clickjacking).
  * - X-Content-Type-Options   : browser tidak menebak-nebak tipe file (mencegah MIME sniffing).
  * - Referrer-Policy          : alamat lengkap halaman tidak dikirim ke situs lain.
- * - Permissions-Policy       : kamera (Face ID) & lokasi (waktu sholat) hanya untuk aplikasi ini;
- *                              mikrofon, pembayaran, USB, dsb. dimatikan.
+ * - Permissions-Policy       : lokasi (waktu sholat) hanya untuk aplikasi ini;
+ *                              kamera, mikrofon, pembayaran, USB, dsb. dimatikan.
  * - Cross-Origin-Opener-Policy: jendela situs lain tidak bisa mengendalikan halaman ini.
  * - Strict-Transport-Security: bila dibuka lewat https (ngrok), browser selalu memakai https.
  * - Cookie sesi otomatis "Secure" saat dibuka lewat https, dan header X-Powered-By (versi PHP) dihapus.
@@ -38,7 +38,7 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(self), geolocation=(self), microphone=(), payment=(), usb=()');
+        $response->headers->set('Permissions-Policy', 'camera=(), geolocation=(self), microphone=(), payment=(), usb=()');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
 
         // Aplikasi privat: jangan diindeks Google dkk. (situs yang muncul di pencarian
@@ -68,13 +68,13 @@ class SecurityHeaders
 
         $aturan = [
             "default-src 'self'",
-            // 'unsafe-inline' masih perlu karena tombol memakai onclick="..."; 'wasm-unsafe-eval' untuk Face ID (TensorFlow).
-            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' {$cdnScript}",
+            // 'unsafe-inline' masih perlu karena tombol memakai onclick="...".
+            "script-src 'self' 'unsafe-inline' {$cdnScript}",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.datatables.net",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob:",
             "media-src 'self' blob:",
-            "connect-src 'self' https://cdn.jsdelivr.net",
+            "connect-src 'self'",
             "worker-src 'self' blob:",
             // iframe hanya boleh dari YouTube (video adzan); iframe dari domain lain tetap ditolak
             "frame-src https://www.youtube.com https://www.youtube-nocookie.com",

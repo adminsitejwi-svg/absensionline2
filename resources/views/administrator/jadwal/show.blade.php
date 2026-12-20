@@ -193,7 +193,10 @@
                         </select>
                         <select id="filterMetode" class="filter-select" title="Filter Metode">
                             <option value="">Semua Metode</option>
-                            <option value="face_recognition">Face ID</option>
+                            <option value="form">Form</option>
+                            @if ($peserta->contains(fn ($p) => $p->absensiJadwal?->metode_absensi === 'face_recognition'))
+                                <option value="face_recognition">Face ID</option>
+                            @endif
                             <option value="manual">Manual</option>
                         </select>
                     </div>
@@ -242,7 +245,6 @@
                                             'status' => $a?->status_kehadiran,
                                             'status_label' => $labelStatus[$status] ?? ucfirst($status),
                                             'metode' => $a ? $a->labelMetode() : '-',
-                                            'face_id' => $p->faceTemplate?->status ? 'Terdaftar' : 'Belum terdaftar',
                                             'keterangan' => $a?->keterangan ?? '',
                                             'url_simpan' => route('administrator.absensi.store', $jadwal),
                                             'url_hapus' => $a ? route('administrator.absensi.destroy', $a) : null,
@@ -373,7 +375,6 @@
                             <option value="{{ $k }}">{{ $labelStatus[$k] }}</option>
                         @endforeach
                     </select>
-                    <div class="rf-hint"><i class="ti ti-info-circle"></i> Face ID hanya untuk Hadir / Terlambat. Bila diubah ke Izin / Sakit, metode menjadi Manual.</div>
                 </div>
                 <div class="rf-group"><label class="rf-label">Keterangan</label><textarea name="keterangan" class="rf-input" rows="3" maxlength="500" placeholder="Opsional"></textarea></div>
                 <div class="rfo-actions">
@@ -450,7 +451,7 @@
                 ['Kode Username', d.kode], ['Nama Username', d.nama], ['No. Telepon', d.no_hp],
                 ['Jadwal Pengajian', d.jadwal], ['Tanggal', d.tanggal], ['Lokasi', d.lokasi],
                 ['Jam Absensi', d.jam], ['Status', d.status_label], ['Metode', d.metode],
-                ['Face ID', d.face_id], ['Keterangan', d.keterangan, true],
+                ['Keterangan', d.keterangan, true],
             ]);
         }
 

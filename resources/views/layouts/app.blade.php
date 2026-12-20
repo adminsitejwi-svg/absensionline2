@@ -70,7 +70,7 @@
             ],
             // administrator absen sendiri (halaman sama seperti jamaah)
             'Absensi Saya' => [
-                ['route' => 'administrator.absen.index', 'label' => 'Absensi', 'icon' => 'ti-scan'],
+                ['route' => 'administrator.absen.index', 'label' => 'Absensi', 'icon' => 'ti-clipboard-check'],
                 ['route' => 'administrator.absen.riwayat', 'label' => 'Riwayat Absensi', 'icon' => 'ti-clock-check'],
                 ['route' => 'administrator.wakil.index', 'label' => 'Absensi Diwakilkan', 'icon' => 'ti-users-plus'],
             ],
@@ -90,7 +90,7 @@
                 ['route' => 'user.dashboard', 'label' => 'Dashboard', 'icon' => 'ti-home'],
             ],
             'Absensi' => [
-                ['route' => 'user.absensi.index', 'label' => 'Absensi', 'icon' => 'ti-scan'],
+                ['route' => 'user.absensi.index', 'label' => 'Absensi', 'icon' => 'ti-clipboard-check'],
                 ['route' => 'user.absensi.riwayat', 'label' => 'Riwayat Absensi', 'icon' => 'ti-clock-check'],
                 ['route' => 'user.wakil.index', 'label' => 'Absensi Diwakilkan', 'icon' => 'ti-users-plus'],
             ],

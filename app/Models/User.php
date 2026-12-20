@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -115,11 +114,6 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class, 'role_id');
     }
 
-    public function faceTemplate(): HasOne
-    {
-        return $this->hasOne(FaceTemplate::class, 'user_id');
-    }
-
     public function absensi(): HasMany
     {
         return $this->hasMany(Absensi::class, 'user_id');
@@ -148,11 +142,6 @@ class User extends Authenticatable
     public function isUser(): bool
     {
         return $this->role === 'user';
-    }
-
-    public function hasActiveFace(): bool
-    {
-        return $this->faceTemplate()->where('status', true)->exists();
     }
 
     public function dashboardRoute(): string

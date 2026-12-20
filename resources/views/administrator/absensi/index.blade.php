@@ -301,7 +301,6 @@
                             <option value="{{ $k }}">{{ $v }}</option>
                         @endforeach
                     </select>
-                    <div class="rf-hint"><i class="ti ti-info-circle"></i> Face ID hanya untuk Hadir / Terlambat. Bila diubah ke Izin / Sakit, metode menjadi Manual.</div>
                 </div>
                 <div class="rf-group"><label class="rf-label">Keterangan</label><textarea name="keterangan" class="rf-input" rows="3" maxlength="500" placeholder="Opsional"></textarea></div>
                 <div class="rfo-actions">

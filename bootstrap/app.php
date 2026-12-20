@@ -24,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Akses lewat ngrok (https): percayai header X-Forwarded-* agar link, CSS & JS
-        // memakai alamat https ngrok, bukan http://127.0.0.1 (kamera Face ID wajib https).
+        // memakai alamat https ngrok, bukan http://127.0.0.1.
         // Hanya dari komputer ini (agen ngrok terhubung lewat 127.0.0.1), agar header tidak bisa dipalsukan orang lain.
         // Di Vercel semua request lewat proxy Vercel yang alamatnya berganti-ganti: env Vercel TRUSTED_PROXIES=*.
         // (getenv, bukan env(): file .env belum dibaca saat bagian ini dijalankan; di Vercel env adalah env sistem.)

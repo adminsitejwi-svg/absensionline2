@@ -8,11 +8,10 @@ use App\Models\AbsensiWakil;
 use App\Models\JadwalPengajian;
 use App\Models\User;
 use App\Support\ActivityLogger;
-use App\Support\FaceMatcher;
 use Illuminate\Http\Request;
 
 /**
- * Absensi Face ID untuk diri sendiri — dipakai jamaah (menu Absensi) dan
+ * Absensi (form) untuk diri sendiri — dipakai jamaah (menu Absensi) dan
  * administrator (menu Absensi Saya).
  *
  * - Jamaah: hanya jadwal yang dia ikuti (peserta).
@@ -52,102 +51,49 @@ class AbsensiController extends Controller
         return view('user.absensi.index', [
             'jadwal' => $jadwal,
             'absensiUser' => $absensiUser,
-            'punyaWajah' => $user->hasActiveFace(),
             'rute' => self::rute($user),
-        ]);
-    }
-
-    public function scan(Request $request, JadwalPengajian $jadwal)
-    {
-        $user = $request->user();
-
-        // halaman bisa dibuka tanpa wajah terdaftar (untuk Izin / Sakit);
-        // pilihan Hadir (Face ID) dinonaktifkan bila wajah belum terdaftar
-        if ($pesan = $this->alasanTidakBolehAbsen($user, $jadwal, butuhWajah: false)) {
-            return redirect()->route(self::rute($user) . 'index')->with('error', $pesan);
-        }
-
-        return view('user.absensi.scan', [
-            'jadwal' => $jadwal,
-            'rute' => self::rute($user),
-            'punyaWajah' => $user->hasActiveFace(),
         ]);
     }
 
     /**
-     * Izin / Sakit dari halaman Scan Absensi: tanpa Face ID, wajib keterangan.
-     * Tercatat dengan metode manual (Face ID khusus untuk yang hadir).
+     * Form absensi: nama dari akun yang login, acara dari jadwal, jam kehadiran otomatis.
      */
-    public function storeIzin(Request $request, JadwalPengajian $jadwal)
+    public function form(Request $request, JadwalPengajian $jadwal)
     {
         $user = $request->user();
 
-        if ($pesan = $this->alasanTidakBolehAbsen($user, $jadwal, butuhWajah: false)) {
+        if ($pesan = $this->alasanTidakBolehAbsen($user, $jadwal)) {
             return redirect()->route(self::rute($user) . 'index')->with('error', $pesan);
         }
 
-        $data = $request->validate([
-            'status' => ['required', 'in:izin,sakit'],
-            'keterangan' => ['required', 'string', 'max:500'],
-        ], [
-            'status.in' => 'Status hanya boleh Izin atau Sakit.',
-            'keterangan.required' => 'Keterangan wajib diisi untuk Izin / Sakit.',
-            'keterangan.max' => 'Keterangan maksimal 500 karakter.',
+        return view('user.absensi.form', [
+            'user' => $user,
+            'jadwal' => $jadwal,
+            'rute' => self::rute($user),
         ]);
-
-        // administrator yang mengajukan otomatis tercatat sebagai peserta jadwal ini
-        if ($user->isAdministrator()) {
-            $jadwal->pesertaUsers()->syncWithoutDetaching([$user->id]);
-        }
-
-        $absensi = Absensi::create([
-            'user_id' => $user->id,
-            'jadwal_id' => $jadwal->id,
-            'tanggal_absensi' => $jadwal->tanggal,
-            'jam_absensi' => null,
-            'status_kehadiran' => $data['status'],
-            'metode_absensi' => 'manual',
-            'keterangan' => trim($data['keterangan']),
-        ]);
-
-        $label = $data['status'] === 'sakit' ? 'Sakit' : 'Izin';
-
-        ActivityLogger::tambah('absensi', $absensi, "Mengajukan {$label} pada \"{$jadwal->nama_pengajian}\": {$absensi->keterangan}");
-
-        return redirect()->route(self::rute($user) . 'riwayat')
-            ->with('success', "{$label} berhasil dicatat untuk \"{$jadwal->nama_pengajian}\".");
     }
 
+    /**
+     * Simpan absensi. Nama, acara & jam tidak diambil dari isian form, tetapi dari
+     * akun yang login, jadwal, dan jam server. Izin / Sakit wajib deskripsi dan tanpa jam.
+     */
     public function store(Request $request, JadwalPengajian $jadwal)
     {
         $user = $request->user();
 
         if ($pesan = $this->alasanTidakBolehAbsen($user, $jadwal)) {
-            return response()->json(['message' => $pesan], 422);
+            return redirect()->route(self::rute($user) . 'index')->with('error', $pesan);
         }
 
         $data = $request->validate([
-            'descriptor' => ['required', 'array', 'size:' . FaceMatcher::DIMENSI],
-            'descriptor.*' => ['required', 'numeric', 'between:-1,1'],
-            'liveness' => ['required', 'accepted'],
+            'status' => ['required', 'in:hadir,izin,sakit'],
+            'keterangan' => ['nullable', 'required_if:status,izin,sakit', 'string', 'max:500'],
         ], [
-            'liveness.accepted' => 'Verifikasi posisi wajah di dalam oval belum berhasil. Silakan ulangi.',
+            'status.required' => 'Status kehadiran wajib dipilih.',
+            'status.in' => 'Status hanya boleh Hadir, Izin, atau Sakit.',
+            'keterangan.required_if' => 'Deskripsi wajib diisi untuk Izin / Sakit.',
+            'keterangan.max' => 'Deskripsi maksimal 500 karakter.',
         ]);
-
-        $template = $user->faceTemplate->face_encoding;
-        $jarak = FaceMatcher::jarak($data['descriptor'], $template);
-
-        if ($jarak >= FaceMatcher::threshold()) {
-            ActivityLogger::log(
-                'Absensi Gagal',
-                "Wajah tidak cocok pada \"{$jadwal->nama_pengajian}\" (jarak " . round($jarak, 3) . ').'
-            );
-
-            return response()->json([
-                'message' => 'Wajah tidak cocok dengan data terdaftar. Pastikan pencahayaan cukup lalu coba lagi.',
-                'skor' => FaceMatcher::skor($jarak),
-            ], 422);
-        }
 
         // administrator yang absen otomatis tercatat sebagai peserta jadwal ini
         if ($user->isAdministrator()) {
@@ -155,30 +101,32 @@ class AbsensiController extends Controller
         }
 
         $sekarang = now();
-        $status = $jadwal->tentukanStatusKehadiran($sekarang);
+        $hadir = $data['status'] === 'hadir';
+        $status = $hadir ? $jadwal->tentukanStatusKehadiran($sekarang) : $data['status'];
 
-        $absensi = Absensi::create([
+        // createOrFirst: form yang terkirim dua kali bersamaan tetap hanya tercatat satu kali
+        $absensi = Absensi::createOrFirst([
             'user_id' => $user->id,
             'jadwal_id' => $jadwal->id,
+        ], [
             'tanggal_absensi' => $jadwal->tanggal,
-            'jam_absensi' => $sekarang,
+            'jam_absensi' => $hadir ? $sekarang : null,
             'status_kehadiran' => $status,
-            'metode_absensi' => 'face_recognition',
-            'confidence_score' => FaceMatcher::skor($jarak),
-            'liveness_status' => true,
+            'metode_absensi' => 'form',
+            'keterangan' => $hadir ? null : trim($data['keterangan']),
         ]);
 
-        ActivityLogger::tambah('absensi', $absensi, "Absen {$status} (Face ID) pada \"{$jadwal->nama_pengajian}\" pukul {$sekarang->format('H:i')}.");
+        if (! $absensi->wasRecentlyCreated) {
+            return redirect()->route(self::rute($user) . 'index')->with('error', 'Anda sudah tercatat absen pada jadwal ini.');
+        }
 
-        session()->flash('success', 'Absensi berhasil dicatat: ' . ucfirst($status) . ' pukul ' . $sekarang->format('H:i') . '.');
+        $label = ucfirst($status);
+        $rincian = $hadir ? "pukul {$sekarang->format('H:i')}" : "dengan deskripsi: {$absensi->keterangan}";
 
-        return response()->json([
-            'message' => 'Absensi berhasil!',
-            'status' => $status,
-            'jam' => $absensi->jam_absensi->format('H:i:s'),
-            'skor' => $absensi->confidence_score,
-            'redirect' => route(self::rute($user) . 'riwayat'),
-        ]);
+        ActivityLogger::tambah('absensi', $absensi, "Absen {$label} pada \"{$jadwal->nama_pengajian}\" {$rincian}.");
+
+        return redirect()->route(self::rute($user) . 'riwayat')
+            ->with('success', "Absensi berhasil dicatat: {$label}" . ($hadir ? " pukul {$sekarang->format('H:i')}" : '') . '.');
     }
 
     public function riwayat(Request $request)
@@ -214,18 +162,11 @@ class AbsensiController extends Controller
         ]);
     }
 
-    /**
-     * @param  bool  $butuhWajah  true untuk absen Hadir (Face ID); Izin / Sakit tidak butuh wajah
-     */
-    private function alasanTidakBolehAbsen(User $user, JadwalPengajian $jadwal, bool $butuhWajah = true): ?string
+    private function alasanTidakBolehAbsen(User $user, JadwalPengajian $jadwal): ?string
     {
         // administrator boleh absen di jadwal aktif mana pun
         if (! $user->isAdministrator() && ! $jadwal->peserta()->where('user_id', $user->id)->exists()) {
             return 'Anda tidak terdaftar sebagai peserta jadwal ini.';
-        }
-
-        if ($butuhWajah && ! $user->hasActiveFace()) {
-            return 'Anda belum mendaftarkan wajah. Silakan daftar wajah terlebih dahulu di menu Profile.';
         }
 
         if (Absensi::where('user_id', $user->id)->where('jadwal_id', $jadwal->id)->exists()) {

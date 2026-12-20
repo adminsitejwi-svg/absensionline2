@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Absensi Diwakilkan (admin & jamaah): pengguna yang login mencatatkan kehadiran orang lain
- * (Hadir / Izin / Sakit) tanpa Face ID. Nama Lengkap diketik manual.
+ * (Hadir / Izin / Sakit). Nama Lengkap diketik manual.
  * Setiap data mendapat kode wakil otomatis (WK-<singkatan>-001) dan masuk ke
  * riwayat & rekap AKUN YANG MEWAKILI (tabel absensi_wakil).
  */

@@ -800,23 +800,3 @@ html.dark .bg-slate-900 { background-color: #052617 !important; }
     .pf-identitas > .min-w-0 { width: 100%; }
     .pf-identitas h2 { white-space: normal; }
 }
-
-/* ===== Oval panduan kamera Face ID (keadaan diatur resources/js/face.js) ===== */
-.oval-panduan {
-    border: 3px dashed rgba(255, 255, 255, .45);
-    transition: border-color .2s, box-shadow .2s, border-style .2s;
-}
-.oval-panduan[data-keadaan="geser"] {
-    border-color: #fbbf24;
-}
-.oval-panduan[data-keadaan="pas"] {
-    border-style: solid;
-    border-color: #34d399;
-    box-shadow: 0 0 0 4px rgba(52, 211, 153, .25);
-}
-.oval-panduan[data-keadaan="berhasil"] {
-    border-style: solid;
-    border-color: #10b981;
-    box-shadow: 0 0 0 8px rgba(16, 185, 129, .45);
-}
-

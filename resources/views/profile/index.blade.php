@@ -1,15 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Profile')
-@section('subtitle', 'Data akun Anda dan pendaftaran wajah (Face ID)')
+@section('subtitle', 'Data akun dan password Anda')
 @section('icon', 'ti-user-circle')
-
-@push('head')
-    @unless ($faceTemplate)
-        <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
-        @vite('resources/js/wajah.js')
-    @endunless
-@endpush
 
 @php
     $inisial = collect(explode(' ', trim($user->nama)))->filter()->take(2)->map(fn ($k) => mb_strtoupper(mb_substr($k, 0, 1)))->implode('');
@@ -34,7 +27,6 @@
             $info[] = ['ti-clock-check', 'Hadir / Terlambat', ($rekap['hadir'] ?? 0) . ' / ' . ($rekap['terlambat'] ?? 0)];
             $info[] = ['ti-notes', 'Izin / Sakit', ($rekap['izin'] ?? 0) . ' / ' . ($rekap['sakit'] ?? 0)];
         }
-        $info[] = ['ti-face-id', 'Wajah didaftarkan', $faceTemplate?->registered_at?->translatedFormat('d M Y, H:i') ?? '-'];
     @endphp
 
     {{-- ===== Kartu profil (memanjang) ===== --}}
@@ -53,11 +45,6 @@
                     <p class="truncate text-sm text-slate-500"><i class="ti ti-phone"></i> {{ $user->no_hp ?? 'Nomor telepon belum diisi' }}</p>
                     <div class="mt-2 flex flex-wrap gap-2">
                         <span class="db-badge is-aktif"><i class="ti {{ $user->isAdministrator() ? 'ti-shield-lock' : 'ti-user' }}"></i> {{ $user->isAdministrator() ? 'Administrator' : 'Jamaah' }}</span>
-                        @if ($faceTemplate?->status)
-                            <span class="db-badge is-aktif"><i class="ti ti-face-id"></i> Face ID aktif</span>
-                        @else
-                            <span class="db-badge is-merah"><i class="ti ti-face-id-error"></i> Face ID belum terdaftar</span>
-                        @endif
                     </div>
                 </div>
             </div>
@@ -71,61 +58,6 @@
                 @endforeach
             </dl>
         </div>
-    </section>
-
-    {{-- ===== Face ID ===== --}}
-    <section id="face-id" class="db-card mt-6 scroll-mt-24 p-6">
-        <h3 class="mb-1 flex items-center gap-2 font-bold"><i class="ti ti-face-id text-xl"></i> Face ID</h3>
-
-        @if ($faceTemplate)
-            <div class="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-700"><i class="ti ti-circle-check"></i></div>
-                <div class="flex-1">
-                    <p class="font-semibold">Wajah Anda sudah terdaftar</p>
-                    <p class="text-sm text-slate-500">Didaftarkan pada {{ $faceTemplate->registered_at->translatedFormat('d F Y, H:i') }}. Jika wajah sulit dikenali, hapus Face ID lalu daftarkan wajah Anda kembali.</p>
-                </div>
-                <div class="flex w-full flex-wrap gap-2 sm:w-auto">
-                    <a href="{{ route(\App\Http\Controllers\User\AbsensiController::rute($user) . 'index') }}" class="flex-1 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700"><i class="ti ti-scan"></i> Ke Halaman Absensi</a>
-                    <form method="POST" action="{{ route('profile.wajah.destroy') }}" class="flex-1"
-                        onsubmit="return confirm('Hapus Face ID Anda?\n\nSetelah dihapus Anda harus mendaftarkan wajah kembali sebelum bisa absen. Data absensi yang sudah tercatat tidak ikut terhapus.')">
-                        @csrf @method('DELETE')
-                        <button class="w-full whitespace-nowrap rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700"><i class="ti ti-trash"></i> Hapus Face ID</button>
-                    </form>
-                </div>
-            </div>
-        @else
-            <p class="mb-4 text-sm text-slate-500">Daftarkan wajah satu kali agar dapat melakukan absensi dengan Face ID.</p>
-            <div id="daftarWajah" data-url="{{ route('profile.wajah.store') }}" data-sampel="{{ $jumlahSampel }}"
-                class="grid gap-6 lg:grid-cols-5">
-                <div class="lg:col-span-3">
-                    @include('user.partials.kamera')
-                    <div class="mx-auto mt-4 h-2 max-w-xl overflow-hidden rounded-full bg-slate-200">
-                        <div id="progress" class="h-full w-0 bg-emerald-500 transition-all"></div>
-                    </div>
-                    <div id="status" class="mx-auto mt-4 max-w-xl rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700">
-                        Centang persetujuan lalu tekan "Mulai Pendaftaran Wajah".
-                    </div>
-                </div>
-
-                <div class="lg:col-span-2">
-                    <ol class="list-inside list-decimal space-y-1 text-sm text-slate-600">
-                        <li>Pastikan ruangan cukup terang dan wajah tidak tertutup (masker/kacamata hitam).</li>
-                        <li>Posisikan wajah tepat di dalam oval (oval berubah hijau), lalu tetap diam sejenak.</li>
-                        <li>Sistem mengambil {{ $jumlahSampel }} sampel wajah secara otomatis lalu menyimpannya.</li>
-                    </ol>
-
-                    <label class="mt-5 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-                        <input type="checkbox" id="persetujuan" class="mt-1">
-                        <span>Saya menyetujui data biometrik wajah saya (berupa kode angka, bukan foto) disimpan dan digunakan hanya untuk keperluan absensi pengajian.</span>
-                    </label>
-
-                    <button id="btnMulai" type="button" disabled
-                        class="mt-5 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-                        Mulai Pendaftaran Wajah
-                    </button>
-                </div>
-            </div>
-        @endif
     </section>
 
     {{-- ===== Pop up Edit Profile & Ganti Password ===== --}}

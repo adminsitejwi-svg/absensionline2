@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Administrator;
 
 use App\Http\Controllers\Controller;
-use App\Models\FaceTemplate;
 use App\Models\JadwalPengajian;
 use App\Models\Role;
 use App\Models\User;
@@ -22,7 +21,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::query()
-            ->with(HakAkses::tersedia() ? ['faceTemplate', 'roleAkses'] : ['faceTemplate'])
+            ->with(HakAkses::tersedia() ? ['roleAkses'] : [])
             ->withCount('absensi')
             ->orderBy('nama')
             ->get();
@@ -96,7 +95,7 @@ class UserController extends Controller
     }
 
     /**
-     * Hapus akun beserta data milik akun itu (wajah, keikutsertaan jadwal, absensi).
+     * Hapus akun beserta data milik akun itu (keikutsertaan jadwal, absensi).
      * Log aktivitas tetap ada (user_id otomatis menjadi NULL).
      */
     public function destroy(Request $request, User $user)
@@ -118,12 +117,12 @@ class UserController extends Controller
         $jumlahAbsensi = $user->absensi()->count();
 
         DB::transaction(function () use ($user) {
-            // wajah orang lain yang dulu didaftarkan oleh akun ini dialihkan ke pemiliknya
-            FaceTemplate::where('registered_by', $user->id)
+            // sisa data wajah lama (Face ID sudah dihapus) terikat foreign key ke akun
+            DB::table('face_templates')->where('registered_by', $user->id)
                 ->where('user_id', '!=', $user->id)
                 ->update(['registered_by' => DB::raw('user_id')]);
 
-            $user->faceTemplate()->delete();
+            DB::table('face_templates')->where('user_id', $user->id)->delete();
             $user->absensi()->delete();
             $user->jadwalPeserta()->delete();
             $user->delete();
@@ -132,19 +131,5 @@ class UserController extends Controller
         ActivityLogger::hapus('users', $user, "Akun {$nama} dihapus beserta {$jumlahAbsensi} data absensi.");
 
         return back()->with('success', "Akun {$nama} berhasil dihapus.");
-    }
-
-    public function resetFace(User $user)
-    {
-        if (! $user->faceTemplate) {
-            return back()->with('error', "{$user->nama} belum mendaftarkan wajah.");
-        }
-
-        $template = $user->faceTemplate;
-        $template->delete();
-
-        ActivityLogger::hapus('face_templates', $template, "Face ID {$user->nama} direset oleh admin, user harus mendaftar ulang.");
-
-        return back()->with('success', "Data wajah {$user->nama} dihapus. Pengguna dapat mendaftarkan wajah kembali.");
     }
 }

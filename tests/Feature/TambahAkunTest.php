@@ -61,8 +61,8 @@ class TambahAkunTest extends TestCase
         $admin = User::factory()->create(['role' => 'administrator']);
         $jamaah = User::factory()->create(['role' => 'user']);
 
-        \App\Models\FaceTemplate::create([
-            'user_id' => $jamaah->id, 'face_encoding' => array_fill(0, 128, 0.1), 'algorithm_version' => 'test',
+        \Illuminate\Support\Facades\DB::table('face_templates')->insert([
+            'user_id' => $jamaah->id, 'face_encoding' => '[0.1]', 'algorithm_version' => 'test',
             'registered_by' => $jamaah->id, 'consent_at' => now(), 'registered_at' => now(),
         ]);
         $jadwal = \App\Models\JadwalPengajian::create([

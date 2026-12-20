@@ -45,7 +45,7 @@
 
             <div class="lg-garis mt-[66px] lg-anim" style="--i:2"></div>
             <h1 class="lg-judul mt-7 lg-anim" style="--i:3">Sistem<br>Absensi<br>Pengajian</h1>
-            <p class="lg-desk mt-9 lg-anim" style="--i:4">Absensi kehadiran jamaah berbasis Face ID, terintegrasi dengan jadwal pengajian.</p>
+            <p class="lg-desk mt-9 lg-anim" style="--i:4">Absensi kehadiran jamaah yang terintegrasi dengan jadwal pengajian.</p>
 
             <div class="flex-1 lg-spasi"></div>
             <div class="lg-kecil lg-anim" style="--i:5; font-size:10px; letter-spacing:.16em">Generus Harapan Jaya II · Absensi Pengajian</div>

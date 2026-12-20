@@ -58,7 +58,6 @@ Data MySQL hanya dibaca, tidak diubah. Untuk menyalin ulang, tambahkan `--kosong
 
 ## Catatan
 
-- Kamera Face ID butuh HTTPS. Alamat `*.vercel.app` sudah HTTPS.
 - Folder `storage` di Vercel hanya ada sementara di `/tmp`. Karena itu sesi disimpan di cookie,
   cache di tabel `cache` Supabase, dan log tampil di menu **Logs** Vercel.
 - Video `public/Video/Adzan.mp4` (56 MB) tidak diunggah, karena kuota transfer Vercel Hobby (100 GB/bulan)

@@ -244,17 +244,6 @@ body {
     .pc-container nav[role="navigation"] {
         overflow-x: auto;
     }
-
-    /* kamera absensi / daftar wajah */
-    #scanAbsensi,
-    #daftarWajah {
-        gap: 16px;
-    }
-
-    #scanAbsensi > section,
-    #daftarWajah > section {
-        padding: 14px;
-    }
 }
 
 /* ---------- HP kecil (<= 400px) ---------- */

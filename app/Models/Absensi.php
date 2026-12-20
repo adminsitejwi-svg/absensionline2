@@ -45,11 +45,16 @@ class Absensi extends Model
     }
 
     /**
-     * Label metode untuk tampilan: Face ID / Manual.
+     * Label metode untuk tampilan: Form (diisi sendiri) / Manual (dicatat administrator).
+     * Face ID hanya untuk data lama, sebelum absensi memakai form.
      * (Absensi diwakilkan disimpan terpisah di tabel absensi_wakil.)
      */
     public function labelMetode(): string
     {
-        return $this->metode_absensi === 'face_recognition' ? 'Face ID' : 'Manual';
+        return match ($this->metode_absensi) {
+            'form' => 'Form',
+            'face_recognition' => 'Face ID',
+            default => 'Manual',
+        };
     }
 }

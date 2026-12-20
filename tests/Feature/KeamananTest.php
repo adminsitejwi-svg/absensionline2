@@ -18,11 +18,11 @@ class KeamananTest extends TestCase
             ->assertHeaderMissing('Strict-Transport-Security'); // http lokal: tanpa HSTS
     }
 
-    public function test_camera_and_location_allowed_only_for_this_app(): void
+    public function test_only_location_is_allowed_for_this_app(): void
     {
         $kebijakan = $this->get(route('login'))->headers->get('Permissions-Policy');
 
-        $this->assertStringContainsString('camera=(self)', $kebijakan);
+        $this->assertStringContainsString('camera=()', $kebijakan);
         $this->assertStringContainsString('geolocation=(self)', $kebijakan);
         $this->assertStringContainsString('microphone=()', $kebijakan);
     }
@@ -50,7 +50,7 @@ class KeamananTest extends TestCase
         $this->assertMatchesRegularExpression('/frame-src https:\/\/www\.youtube\.com https:\/\/www\.youtube-nocookie\.com;/', $csp);
         $this->assertStringContainsString("img-src 'self' data: blob:", $csp);
         $this->assertStringContainsString("object-src 'none'", $csp);
-        $this->assertStringNotContainsString("'unsafe-eval'", str_replace("'wasm-unsafe-eval'", '', $csp));
+        $this->assertStringNotContainsString("'unsafe-eval'", $csp);
     }
 
     public function test_pages_are_not_indexed_by_search_engines(): void

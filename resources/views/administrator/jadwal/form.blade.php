@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $jadwal->exists ? 'Ubah Jadwal' : 'Tambah Jadwal')
-@section('subtitle', 'Atur waktu kajian, waktu absensi Face ID, dan peserta')
+@section('subtitle', 'Atur waktu kajian, waktu absensi, dan peserta')
 @section('icon', 'ti-calendar-plus')
 
 @php
@@ -57,7 +57,7 @@
             </div>
 
             <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
-                <p class="mb-3 text-sm font-semibold text-emerald-800">Waktu Absensi Face ID</p>
+                <p class="mb-3 text-sm font-semibold text-emerald-800">Waktu Absensi</p>
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div>
                         <label class="mb-1 block text-sm font-medium">Absensi Dibuka</label>
@@ -107,11 +107,6 @@
                             <input type="checkbox" name="peserta[]" value="{{ $u->id }}" @checked(in_array($u->id, $terpilih))>
                             {{ $u->nama }} <span class="text-xs opacity-70">({{ $u->kode_pengguna }})</span>
                         </span>
-                        @if ($u->faceTemplate?->status)
-                            <span class="text-xs text-emerald-600">Wajah ✓</span>
-                        @else
-                            <span class="text-xs text-amber-600">Belum wajah</span>
-                        @endif
                     </label>
                 @empty
                     <p class="text-sm text-slate-500">Belum ada jamaah terdaftar.</p>

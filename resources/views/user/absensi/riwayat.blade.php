@@ -113,6 +113,8 @@
                                     <td>
                                         @if ($b['metode'] === 'Face ID')
                                             <span class="table-chip"><i class="ti ti-face-id"></i> Face ID</span>
+                                        @elseif ($b['metode'] === 'Form')
+                                            <span class="table-chip"><i class="ti ti-clipboard-check"></i> Form</span>
                                         @elseif ($b['metode'] === 'Diwakilkan')
                                             <span class="table-chip"><i class="ti ti-users-plus"></i> Diwakilkan</span>
                                         @elseif ($b['metode'] === 'Manual')

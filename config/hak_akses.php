@@ -48,8 +48,8 @@ return [
         'Absensi' => [
             'absensi' => [
                 'label' => 'Absensi',
-                'rute' => ['administrator.absen.index', 'administrator.absen.scan', 'administrator.absen.store', 'administrator.absen.izin',
-                    'user.absensi.index', 'user.absensi.scan', 'user.absensi.store', 'user.absensi.izin'],
+                'rute' => ['administrator.absen.index', 'administrator.absen.form', 'administrator.absen.store',
+                    'user.absensi.index', 'user.absensi.form', 'user.absensi.store'],
             ],
             'riwayat' => [
                 'label' => 'Riwayat Absensi',
@@ -64,7 +64,7 @@ return [
             'users' => [
                 'label' => 'Data Jamaah',
                 // tambah & hapus akun tetap khusus Administrator (lihat 'khusus_admin')
-                'rute' => ['administrator.users.index', 'administrator.users.status', 'administrator.users.reset-face'],
+                'rute' => ['administrator.users.index', 'administrator.users.status'],
                 'admin' => true,
             ],
         ],
@@ -81,9 +81,9 @@ return [
         ],
     ],
 
-    // selalu boleh untuk semua akun yang login (bukan halaman menu): logout, alamat lama /user/wajah,
+    // selalu boleh untuk semua akun yang login (bukan halaman menu): logout
     // dan Informasi > Request (tiap akun hanya melihat request yang ditujukan ke akunnya)
-    'selalu' => ['logout', 'user.wajah', 'request.index', 'request.isi', 'request.kirim', 'request.file'],
+    'selalu' => ['logout', 'request.index', 'request.isi', 'request.kirim', 'request.file'],
 
     // hanya role Administrator, tidak bisa diberikan ke role lain
     // (Request: kelola request & approval penanggung jawab)

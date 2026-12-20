@@ -64,14 +64,13 @@ Route::middleware(['peran:administrator', 'role:administrator', 'akses'])
         Route::put('/absensi-wakil/{wakil}', [AdminAbsensiController::class, 'updateWakil'])->name('absensi.wakil.update');
         Route::delete('/absensi-wakil/{wakil}', [AdminAbsensiController::class, 'destroyWakil'])->name('absensi.wakil.destroy');
 
-        // Absensi Saya: administrator absen sendiri dengan Face ID (halaman sama seperti jamaah)
+        // Absensi Saya: administrator absen sendiri lewat form (halaman sama seperti jamaah)
         Route::get('/absen-saya', [UserAbsensiController::class, 'index'])->name('absen.index');
         Route::get('/absen-saya/riwayat', [UserAbsensiController::class, 'riwayat'])->name('absen.riwayat');
-        Route::get('/absen-saya/{jadwal}', [UserAbsensiController::class, 'scan'])->name('absen.scan');
+        Route::get('/absen-saya/{jadwal}', [UserAbsensiController::class, 'form'])->name('absen.form');
         Route::post('/absen-saya/{jadwal}', [UserAbsensiController::class, 'store'])
             ->middleware('throttle:15,1')
             ->name('absen.store');
-        Route::post('/absen-saya/{jadwal}/izin', [UserAbsensiController::class, 'storeIzin'])->name('absen.izin');
 
         // Absensi Diwakilkan: mencatatkan kehadiran jamaah lain
         Route::get('/absen-wakil', [AbsenWakilController::class, 'index'])->name('wakil.index');
@@ -86,7 +85,6 @@ Route::middleware(['peran:administrator', 'role:administrator', 'akses'])
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.status');
-        Route::delete('/users/{user}/wajah', [UserController::class, 'resetFace'])->name('users.reset-face');
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
         // Log aktivitas
@@ -110,18 +108,13 @@ Route::middleware(['peran:user', 'role:user', 'akses'])
             'user'
         ])->name('dashboard');
 
-        // alamat lama "Daftar Wajah" sekarang ada di halaman Profile
-        Route::redirect('/wajah', '/user/profile');
-
         // Absensi sesuai jadwal
         Route::get('/absensi', [UserAbsensiController::class, 'index'])->name('absensi.index');
         Route::get('/absensi/riwayat', [UserAbsensiController::class, 'riwayat'])->name('absensi.riwayat');
-        Route::get('/absensi/{jadwal}', [UserAbsensiController::class, 'scan'])->name('absensi.scan');
+        Route::get('/absensi/{jadwal}', [UserAbsensiController::class, 'form'])->name('absensi.form');
         Route::post('/absensi/{jadwal}', [UserAbsensiController::class, 'store'])
             ->middleware('throttle:15,1')
             ->name('absensi.store');
-        // Izin / Sakit (tanpa Face ID, dengan keterangan)
-        Route::post('/absensi/{jadwal}/izin', [UserAbsensiController::class, 'storeIzin'])->name('absensi.izin');
 
         // Absensi Diwakilkan: mencatatkan kehadiran jamaah lain
         Route::get('/absen-wakil', [AbsenWakilController::class, 'index'])->name('wakil.index');
@@ -132,7 +125,7 @@ Route::middleware(['peran:user', 'role:user', 'akses'])
         Route::delete('/absen-wakil/{wakil}', [AbsenWakilController::class, 'destroy'])->name('wakil.destroy');
     });
 
-// Profile: lihat & ubah akun, ganti password, daftar wajah (Face ID); dibuka sesuai Hak Akses (Informasi > Profile)
+// Profile: lihat & ubah akun, ganti password; dibuka sesuai Hak Akses (Informasi > Profile)
 // alamat: /administrator/profile atau /user/profile
 Route::middleware(['peran', 'role:administrator,user', 'akses'])
     ->prefix('{peran}/profile')
@@ -142,10 +135,6 @@ Route::middleware(['peran', 'role:administrator,user', 'akses'])
         Route::get('/', [ProfileController::class, 'index'])->name('index');
         Route::put('/', [ProfileController::class, 'update'])->name('update');
         Route::put('/password', [ProfileController::class, 'password'])->name('password');
-        Route::post('/wajah', [ProfileController::class, 'storeFace'])
-            ->middleware('throttle:10,1')
-            ->name('wajah.store');
-        Route::delete('/wajah', [ProfileController::class, 'destroyFace'])->name('wajah.destroy');
     });
 
 // Request (Informasi > Request, di bawah Hak Akses) — form buatan Administrator, mengikuti dev.jwi.id

@@ -18,7 +18,7 @@ class AksesHalaman
     {
         $user = $request->user();
 
-        // Route::redirect (mis. /user/wajah -> Profile) tidak perlu diperiksa
+        // Route::redirect tidak perlu diperiksa
         $rute = $request->route();
         if ($rute && str_contains($rute->getActionName(), 'RedirectController')) {
             return $next($request);

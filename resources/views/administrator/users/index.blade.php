@@ -3,7 +3,7 @@
 {{-- Tampilan & fitur mengikuti halaman Pengguna dev.jwi.id (portal-toko3 app/Views/settings/index.php) --}}
 
 @section('title', 'Data Jamaah')
-@section('subtitle', 'Akun jamaah, status akun, dan data Face ID')
+@section('subtitle', 'Akun jamaah dan status akun')
 @section('icon', 'ti-users')
 
 {{-- tambah & hapus akun khusus role Administrator (lihat Hak Akses) --}}
@@ -59,7 +59,6 @@
                                 <th>Nama</th>
                                 <th>No. Telepon</th>
                                 <th>Role</th>
-                                <th>Face ID</th>
                                 <th>Absensi</th>
                                 <th>Status Akun</th>
                                 <th>Dibuat</th>
@@ -75,13 +74,6 @@
                                     <td class="font-medium">{{ $u->nama }}</td>
                                     <td>{{ $u->no_hp ?? '-' }}</td>
                                     <td>{{ $u->roleAkses?->nama ?? ($u->isAdministrator() ? 'Administrator' : 'Jamaah') }}</td>
-                                    <td>
-                                        @if ($u->faceTemplate?->status)
-                                            <span class="badge badge-aktif"><i class="ti ti-face-id"></i> Terdaftar</span>
-                                        @else
-                                            <span class="badge badge-belum"><i class="ti ti-face-id-error"></i> Belum</span>
-                                        @endif
-                                    </td>
                                     <td>{{ $u->absensi_count }}</td>
                                     <td>
                                         @if ($u->status)
@@ -93,13 +85,6 @@
                                     <td data-order="{{ $u->created_at?->timestamp }}">{{ $u->created_at?->format('d-m-Y') ?? '-' }}</td>
                                     <td>
                                         <div class="aksi">
-                                            @if ($u->faceTemplate)
-                                                <button type="button" class="btn btn-sm btn-info" title="Reset Wajah"
-                                                    onclick="konfirmasiAksi(this, 'Reset Face ID?', @js('Data wajah ' . $u->nama . ' dihapus. User harus mendaftarkan wajah ulang.'), 'Ya, Reset!')"
-                                                    data-url="{{ route('administrator.users.reset-face', $u) }}" data-method="DELETE">
-                                                    <i class="ti ti-face-id-error"></i> <span>Reset Wajah</span>
-                                                </button>
-                                            @endif
                                             @unless ($diriSendiri)
                                                 <button type="button" class="btn btn-sm {{ $u->status ? 'btn-warning' : 'btn-success' }}" title="{{ $u->status ? 'Nonaktifkan' : 'Aktifkan' }}"
                                                     onclick="konfirmasiAksi(this, @js(($u->status ? 'Nonaktifkan' : 'Aktifkan') . ' Akun?'), @js('Akun ' . $u->nama . ($u->status ? ' tidak bisa login setelah dinonaktifkan.' : ' bisa login kembali.')), @js($u->status ? 'Ya, Nonaktifkan!' : 'Ya, Aktifkan!'))"
@@ -108,13 +93,13 @@
                                                 </button>
                                                 @if ($bolehKelola)
                                                 <button type="button" class="btn btn-sm btn-danger" title="Hapus"
-                                                    onclick="konfirmasiAksi(this, 'Hapus Pengguna?', @js('Akun ' . $u->nama . ' beserta ' . $u->absensi_count . ' data absensi & data wajahnya akan dihapus dan tidak dapat dikembalikan.'), 'Ya, Hapus!')"
+                                                    onclick="konfirmasiAksi(this, 'Hapus Pengguna?', @js('Akun ' . $u->nama . ' beserta ' . $u->absensi_count . ' data absensi akan dihapus dan tidak dapat dikembalikan.'), 'Ya, Hapus!')"
                                                     data-url="{{ route('administrator.users.destroy', $u) }}" data-method="DELETE">
                                                     <i class="ti ti-trash"></i> <span>Hapus</span>
                                                 </button>
                                                 @endif
                                             @endunless
-                                            @if ($diriSendiri && ! $u->faceTemplate)
+                                            @if ($diriSendiri)
                                                 -
                                             @endif
                                         </div>
@@ -128,7 +113,7 @@
         </div>
     </div>
 
-    {{-- form tersembunyi untuk aksi (Reset Wajah / Status / Hapus) setelah dikonfirmasi --}}
+    {{-- form tersembunyi untuk aksi (Status / Hapus) setelah dikonfirmasi --}}
     <form id="formAksi" method="POST" class="hidden">
         @csrf
         <input type="hidden" name="_method" value="POST">
@@ -148,7 +133,7 @@
                     [1, 'asc'] // urut kode pengguna (001, 002, ...)
                 ],
                 columnDefs: [{
-                    targets: [0, 9], // kolom No & Aksi
+                    targets: [0, 8], // kolom No & Aksi
                     orderable: false, // tidak bisa di-sort
                     searchable: false // tidak ikut pencarian
                 }],
