@@ -60,6 +60,18 @@ return [
                 'rute' => ['administrator.wakil.*', 'user.wakil.*'],
             ],
         ],
+        'Pendataan Poin Kehadiran' => [
+            'data-poin' => [
+                'label' => 'Data Peningkatan Poin',
+                // termasuk Isi Kehadiran (Daerah & Desa)
+                'rute' => ['administrator.poin.*'],
+                'admin' => true,
+            ],
+            'poin' => [
+                'label' => 'Peningkatan Poin',
+                'rute' => ['administrator.poin-saya.*', 'user.poin.*'],
+            ],
+        ],
         'Jamaah & Akun' => [
             'users' => [
                 'label' => 'Data Jamaah',

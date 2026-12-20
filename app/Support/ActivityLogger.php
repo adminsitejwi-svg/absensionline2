@@ -29,6 +29,7 @@ class ActivityLogger
         'auth' => 'Login',
         'roles' => 'Hak Akses',
         'request_form' => 'Request',
+        'poin_kehadiran' => 'Peningkatan Poin',
     ];
 
     public static function log(

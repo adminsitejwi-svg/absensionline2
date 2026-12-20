@@ -74,6 +74,11 @@
                 ['route' => 'administrator.absen.riwayat', 'label' => 'Riwayat Absensi', 'icon' => 'ti-clock-check'],
                 ['route' => 'administrator.wakil.index', 'label' => 'Absensi Diwakilkan', 'icon' => 'ti-users-plus'],
             ],
+            'Pendataan Poin Kehadiran' => [
+                ['route' => 'administrator.poin.index', 'label' => 'Data Peningkatan Poin', 'icon' => 'ti-chart-bar'],
+                ['route' => 'administrator.poin.isi', 'label' => 'Isi Kehadiran', 'icon' => 'ti-pencil'],
+                ['route' => 'administrator.poin-saya.index', 'label' => 'Peningkatan Poin', 'icon' => 'ti-trending-up'],
+            ],
             // Data Jamaah & Profile dalam satu kelompok
             'Jamaah & Akun' => [
                 ['route' => 'administrator.users.index', 'label' => 'Data Jamaah', 'icon' => 'ti-users'],
@@ -93,6 +98,9 @@
                 ['route' => 'user.absensi.index', 'label' => 'Absensi', 'icon' => 'ti-clipboard-check'],
                 ['route' => 'user.absensi.riwayat', 'label' => 'Riwayat Absensi', 'icon' => 'ti-clock-check'],
                 ['route' => 'user.wakil.index', 'label' => 'Absensi Diwakilkan', 'icon' => 'ti-users-plus'],
+            ],
+            'Pendataan Poin Kehadiran' => [
+                ['route' => 'user.poin.index', 'label' => 'Peningkatan Poin', 'icon' => 'ti-trending-up'],
             ],
             'Akun' => [
                 ['route' => 'profile.index', 'label' => 'Profile', 'icon' => 'ti-user-circle'],
@@ -182,6 +190,7 @@
             @endunless
 
             @include('partials.flash')
+            @include('partials.poin-baru')
             @yield('content')
             {{-- hiasan siluet masjid di bawah sidebar + halaman: lihat hijau.css (bagian "Siluet masjid") --}}
         </div>

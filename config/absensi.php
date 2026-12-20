@@ -2,6 +2,12 @@
 
 return [
 
+    // Peningkatan Poin: nilai setiap kehadiran & tahun pertama perhitungan (lihat App\Support\Poin)
+    'poin' => [
+        'nilai' => 5,
+        'mulai_tahun' => 2026,
+    ],
+
     // Link video adzan (mp4) untuk hosting. Kosong = public/Video/Adzan.mp4 bila ada, lalu cadangan YouTube.
     'adzan_video_url' => env('ADZAN_VIDEO_URL'),
 

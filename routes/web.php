@@ -10,6 +10,8 @@ use App\Http\Controllers\Administrator\UserController;
 use App\Http\Controllers\Administrator\AbsensiController as AdminAbsensiController;
 use App\Http\Controllers\Administrator\ActivityLogController;
 use App\Http\Controllers\Administrator\HakAksesController;
+use App\Http\Controllers\Administrator\PoinController as AdminPoinController;
+use App\Http\Controllers\PoinController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\AbsenWakilController;
@@ -90,6 +92,14 @@ Route::middleware(['peran:administrator', 'role:administrator', 'akses'])
         // Log aktivitas
         Route::get('/log', [ActivityLogController::class, 'index'])->name('log.index');
 
+        // Data Peningkatan Poin semua jamaah, dan poin milik administrator sendiri
+        Route::get('/poin', [AdminPoinController::class, 'index'])->name('poin.index');
+        Route::get('/poin/isi', [AdminPoinController::class, 'isi'])->name('poin.isi');
+        Route::post('/poin/isi', [AdminPoinController::class, 'simpan'])->name('poin.simpan');
+        Route::get('/poin/{user}', [AdminPoinController::class, 'show'])->whereNumber('user')->name('poin.show');
+        Route::get('/poin-saya', [PoinController::class, 'index'])->name('poin-saya.index');
+        Route::post('/poin-saya/dilihat', [PoinController::class, 'dilihat'])->name('poin-saya.dilihat');
+
         // Hak Akses: role & halaman per role / per akun (khusus role Administrator)
         Route::get('/hak-akses', [HakAksesController::class, 'index'])->name('hak-akses.index');
         Route::post('/hak-akses/role', [HakAksesController::class, 'saveRole'])->name('hak-akses.role.save');
@@ -111,6 +121,8 @@ Route::middleware(['peran:user', 'role:user', 'akses'])
         // Absensi sesuai jadwal
         Route::get('/absensi', [UserAbsensiController::class, 'index'])->name('absensi.index');
         Route::get('/absensi/riwayat', [UserAbsensiController::class, 'riwayat'])->name('absensi.riwayat');
+        Route::get('/poin', [PoinController::class, 'index'])->name('poin.index');
+        Route::post('/poin/dilihat', [PoinController::class, 'dilihat'])->name('poin.dilihat');
         Route::get('/absensi/{jadwal}', [UserAbsensiController::class, 'form'])->name('absensi.form');
         Route::post('/absensi/{jadwal}', [UserAbsensiController::class, 'store'])
             ->middleware('throttle:15,1')

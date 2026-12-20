@@ -212,6 +212,9 @@
         'absensi': ['ti-clipboard-check', 'Isi Form Absensi'],
         'riwayat absensi': ['ti-clock-check', 'Kehadiran Saya'],
         'absensi diwakilkan': ['ti-users-plus', 'Catat Jamaah Lain'],
+        'data peningkatan poin': ['ti-chart-bar', 'Poin Semua Jamaah'],
+        'isi kehadiran': ['ti-pencil', 'Daerah & Desa'],
+        'peningkatan poin': ['ti-trending-up', 'Poin Saya'],
         'profile': ['ti-user-circle', 'Akun Saya']
     };
 
@@ -227,6 +230,9 @@
         'riwayat': 'ti-clock-check',
         'absen-saya': 'ti-clipboard-check',
         'absen-wakil': 'ti-users-plus',
+        'poin': 'ti-chart-bar',
+        'poin-saya': 'ti-trending-up',
+        'isi': 'ti-pencil',
         'profile': 'ti-user-circle'
     };
 
@@ -269,7 +275,8 @@
         'informasi': 'ti-info-circle',
         'akun': 'ti-user-circle',
         'jamaah & akun': 'ti-users',
-        'absensi saya': 'ti-clipboard-check'
+        'absensi saya': 'ti-clipboard-check',
+        'pendataan poin kehadiran': 'ti-chart-bar'
     };
 
     function enhanceSidebar() {

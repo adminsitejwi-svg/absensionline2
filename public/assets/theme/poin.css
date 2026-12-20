@@ -1,0 +1,79 @@
+/* Halaman Peningkatan Poin. Warna Daerah, Desa, Kelompok sama di semua grafik
+   dan sudah diperiksa terhadap buta warna untuk mode terang & gelap. */
+.poin {
+    --pn-daerah: #257de0;
+    --pn-desa: #f47230;
+    --pn-kelompok: #00b894;
+    --pn-garis: #078148;
+    --pn-grid: #e7e7e7;
+    --pn-sumbu: #c2c2c2;
+    --pn-teks: #52665c;
+    display: grid;
+    gap: 20px;
+}
+html.dark .poin {
+    --pn-daerah: #338ced;
+    --pn-desa: #e76624;
+    --pn-kelompok: #00a888;
+    --pn-garis: #6ee7b7;
+    --pn-grid: rgba(255, 255, 255, .12);
+    --pn-sumbu: rgba(255, 255, 255, .3);
+    --pn-teks: #cfe9dc;
+}
+.poin > *, .poin-dua > *, .poin-ringkas > * { min-width: 0; }
+.poin .card { margin: 0; }
+
+.poin-atas { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.poin-filter { display: flex; flex-wrap: wrap; gap: 12px; }
+.poin-filter label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.poin-dua { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+
+.poin-ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.poin-ringkas .card.card { padding: 18px 20px; display: flex; flex-direction: column; }
+.poin-ringkas span { font-size: 14px; font-weight: 600; }
+.poin-ringkas b { font-size: 28px; line-height: 1.3; }
+.poin-ringkas .poin-total b { font-size: 48px; line-height: 1.1; }
+.poin-ringkas small { font-size: 13px; color: var(--pn-teks); margin-top: auto; }
+
+/* ----- grafik ----- */
+.poin-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; font-size: 13px; color: var(--pn-teks); }
+.poin-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.poin-svg { display: block; width: 100%; }
+.poin-svg text { font-size: 12px; fill: var(--pn-teks); }
+.poin-svg .akhir { font-weight: 700; font-size: 13px; }
+.poin-svg .pita { fill: transparent; outline: none; }
+.poin-svg .pita:hover, .poin-svg .pita:focus-visible { fill: var(--pn-sumbu); fill-opacity: .25; }
+.poin-kosong { padding: 48px 0; text-align: center; color: var(--pn-teks); }
+
+.poin-tip { position: fixed; z-index: 2000; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: #fff; color: #1f4433; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); font-size: 13px; }
+.poin-tip div { display: flex; align-items: center; gap: 6px; }
+.poin-tip i { width: 12px; height: 3px; border-radius: 2px; }
+
+.poin-baris { display: grid; grid-template-columns: minmax(80px, 32%) 1fr 44px; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; }
+.poin-baris .nama { overflow-wrap: anywhere; }
+.poin-baris .batang { display: flex; gap: 2px; height: 16px; }
+.poin-baris .batang span { height: 100%; min-width: 2px; }
+.poin-baris .batang span:last-child { border-radius: 0 4px 4px 0; }
+.poin-baris:hover .batang { filter: brightness(1.1); }
+.poin-baris b { font-variant-numeric: tabular-nums; }
+
+/* ----- tabel riwayat & isian ----- */
+.poin-gulir { overflow-x: auto; }
+.poin-tabel { width: 100%; }
+.poin-tabel .angka { text-align: right !important; font-variant-numeric: tabular-nums; }
+.poin-isian { width: 84px; height: 40px; padding: 0 10px; border: 1px solid var(--rf-border); border-radius: 10px; background: var(--rf-card); color: var(--rf-text); font-variant-numeric: tabular-nums; }
+.poin .poin-cari { width: 100%; min-width: 0; max-width: 320px; }
+.poin-tersaring { display: none; }
+.poin-wakil { width: 170px; cursor: pointer; }
+.poin-oleh { display: block; font-weight: 400; font-size: 12px; color: var(--pn-teks); }
+.poin-isian:focus { outline: 2px solid #078148; outline-offset: 1px; }
+.poin-semua { margin-left: 6px; padding: 4px 8px; border: 1px solid currentColor; border-radius: 8px; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; white-space: nowrap; cursor: pointer; }
+.poin-simpan { position: sticky; bottom: 12px; display: flex; justify-content: flex-end; padding-top: 14px; }
+.poin-tabel.dataTable thead th.angka { padding-right: 14px !important; }
+
+@media (max-width: 640px) {
+    .poin-tabel.dataTable thead th, .poin-tabel.dataTable tbody td { padding: 10px 3px !important; font-size: 12px; white-space: normal !important; }
+    .poin-isian { width: 52px; padding: 0 6px; font-size: 16px; }
+    .poin-wakil { width: 104px; font-size: 13px; }
+    .poin-semua { display: block; margin: 6px 0 0; padding: 4px 5px; font-size: 11px; }
+}

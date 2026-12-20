@@ -46,7 +46,7 @@ class HakAksesTest extends TestCase
     public function test_jamaah_role_gets_beranda_and_profile_like_dev_jwi(): void
     {
         $jamaah = Role::firstWhere('nama', 'Jamaah');
-        $this->assertEqualsCanonicalizing(['beranda', 'absensi', 'riwayat', 'wakil', 'profile'], $jamaah->halaman());
+        $this->assertEqualsCanonicalizing(['beranda', 'absensi', 'riwayat', 'wakil', 'poin', 'profile'], $jamaah->halaman());
     }
 
     public function test_custom_role_only_opens_checked_pages_and_login_follows_pages(): void
