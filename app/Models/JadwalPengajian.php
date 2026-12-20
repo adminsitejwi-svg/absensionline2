@@ -114,7 +114,7 @@ class JadwalPengajian extends Model
      */
     public function teksAgenda(): string
     {
-        $tebal = fn (string $teks): string => '*' . trim(str_replace('*', '', $teks)) . '*';
+        $tebal = fn (string $teks): string => '*' . trim(preg_replace('/\h/u', ' ', str_replace('*', '', $teks))) . '*';
 
         $baris = [
             '📅 *AGENDA MUDA-MUDI KELOMPOK* 📅',
@@ -144,7 +144,8 @@ class JadwalPengajian extends Model
      */
     private function materiAgenda(): string
     {
-        $semua = preg_split('/\R/u', str_replace('*', '', (string) $this->keterangan));
+        // \h: termasuk spasi khusus (non-breaking) dari teks hasil tempel, yang tidak dibuang trim()
+        $semua = preg_split('/\R/u', preg_replace('/\h/u', ' ', str_replace('*', '', (string) $this->keterangan)));
         $semua = array_values(array_filter(array_map('trim', $semua), fn (string $b): bool => trim($b, '- ') !== ''));
         $adaPoin = (bool) preg_grep('/^-/', $semua);
 

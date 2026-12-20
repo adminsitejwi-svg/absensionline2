@@ -54,6 +54,13 @@ class CopyJadwalTest extends TestCase
         $this->assertStringNotContainsString('📚', $this->jadwal(['keterangan' => null])->teksAgenda());
     }
 
+    public function test_spasi_khusus_hasil_tempel_tidak_merusak_huruf_tebal(): void
+    {
+        $teks = $this->jadwal(['lokasi' => "Masjid\u{00A0}", 'keterangan' => "- Al Qur'an\r\n\u{00A0}\u{00A0} Surat Az Zukhruf\r\n\u{00A0}\r\n-\u{00A0}K. Jannah"])->teksAgenda();
+
+        $this->assertStringContainsString("🕌 : *Masjid*\n📚 : - *Al Qur'an*\n          *Surat Az Zukhruf*\n     \n        - *K. Jannah*\n\n", $teks);
+    }
+
     public function test_tombol_copy_ada_di_daftar_jadwal(): void
     {
         $admin = User::factory()->create(['role' => 'administrator']);
