@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-{{-- Daftar jadwal pengajian (gaya tabel dev.jwi.id). Aksi: Edit / Hapus / View (pop-up data jadwal) / Rekap (halaman rekap jadwal) / Copy (teks agenda WhatsApp) --}}
+{{-- Daftar jadwal pengajian (gaya tabel dev.jwi.id). Aksi: Edit / Hapus / View (pop-up data jadwal) / Rekap (halaman rekap jadwal) / Poin (halaman poin jadwal) / Copy (teks agenda WhatsApp) --}}
 
 @section('title', 'Jadwal Pengajian')
 @section('subtitle', 'Kelola jadwal, waktu absensi, dan peserta pengajian')
@@ -100,6 +100,7 @@
                                             </button>
                                             <button type="button" class="btn btn-sm btn-info" title="View" data-row='@json($data)' onclick="lihatJadwal(JSON.parse(this.dataset.row))"><i class="ti ti-eye"></i> <span>View</span></button>
                                             <a href="{{ route('administrator.jadwal.show', $item) }}" class="btn btn-sm btn-warning" title="Rekap"><i class="ti ti-report-analytics"></i> <span>Rekap</span></a>
+                                            <a href="{{ route('administrator.jadwal.poin', $item) }}" class="btn btn-sm btn-primary" title="Poin"><i class="ti ti-trophy"></i> <span>Poin</span></a>
                                             <button type="button" class="btn btn-sm btn-success" title="Copy Jadwal" data-teks="{{ $item->teksAgenda() }}" onclick="salinJadwal(this.dataset.teks)"><i class="ti ti-copy"></i> <span>Copy</span></button>
                                         </div>
                                     </td>

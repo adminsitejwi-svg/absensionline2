@@ -135,7 +135,7 @@
     function peringkat(el, baris) {
         if (!baris.length) return kosong(el);
 
-        var kunci = Object.keys(JENIS);
+        var kunci = Object.keys(JENIS).filter(function(k) { return k in baris[0].poin; }); // poin satu jadwal: hanya kategorinya
         var jumlah = function(b) { return kunci.reduce(function(a, k) { return a + b.poin[k]; }, 0); };
         var maks = Math.max.apply(null, baris.map(jumlah));
         legenda(el, kunci.map(function(k) { return [k, JENIS[k]]; }));

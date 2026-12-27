@@ -151,6 +151,32 @@ class PoinTest extends TestCase
         $this->get(route('administrator.poin.index'))->assertSee('Poin Absensi Remaja Dan Remaji Januari - Desember 2027');
     }
 
+    public function test_halaman_poin_setiap_jadwal(): void
+    {
+        $this->absen('2027-02-01', 'terlambat', 'desa');
+        $jadwal = JadwalPengajian::first();
+        $this->absen('2027-02-02', 'hadir'); // jadwal lain tidak ikut dihitung
+        $orang = collect(['Ani' => 'hadir', 'Budi' => 'izin', 'Citra' => 'sakit', 'Dewi' => null])->map(function ($status, $nama) use ($jadwal) {
+            $u = User::factory()->create(['nama' => $nama]);
+            $jadwal->pesertaUsers()->attach($u->id);
+            if ($status) {
+                Absensi::create(['user_id' => $u->id, 'jadwal_id' => $jadwal->id, 'tanggal_absensi' => '2027-02-01', 'status_kehadiran' => $status, 'metode_absensi' => 'form']);
+            }
+
+            return $u;
+        });
+
+        $this->actingAs($orang['Ani'])->get(route('administrator.jadwal.poin', $jadwal))->assertRedirect(route('login')); // khusus administrator
+        $this->actingAs($this->admin)->get(route('administrator.jadwal.index'))->assertSee(route('administrator.jadwal.poin', $jadwal), false);
+        $halaman = $this->get(route('administrator.jadwal.poin', $jadwal))->assertOk()->assertSee('Poin Absensi Remaja Dan Remaji 01 Februari 2027');
+        $this->assertSame([['Ani', 5], ['Jamaah Uji', 4], ['Budi', 0], ['Citra', 0], ['Dewi', 0]],
+            $halaman->viewData('baris')->map(fn ($b) => [$b['nama'], $b['poin']])->all());
+        preg_match('/data-poin-peringkat="([^"]*)"/', $halaman->getContent(), $m);
+        $grafik = json_decode(html_entity_decode($m[1]), true);
+        $this->assertCount(4, $grafik); // Dewi belum memiliki absensi
+        $this->assertSame(['nama' => 'Ani', 'poin' => ['desa' => 5], 'izin' => 0, 'sakit' => 0], $grafik[0]);
+    }
+
     public function test_migrasi_mengubah_catatan_dilihat_menjadi_poin(): void
     {
         $this->absen('2027-01-05', 'terlambat');

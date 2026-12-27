@@ -8,6 +8,7 @@ use App\Models\AbsensiWakil;
 use App\Models\JadwalPengajian;
 use App\Models\User;
 use App\Support\ActivityLogger;
+use App\Support\Poin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -89,6 +90,26 @@ class JadwalController extends Controller
         $tab = $request->query('tab') === 'wakil' ? 'wakil' : 'akun';
 
         return view('administrator.jadwal.show', compact('jadwal', 'peserta', 'rekap', 'wakil', 'tab'));
+    }
+
+    /**
+     * Poin kehadiran khusus jadwal ini: semua peserta, akun yang absen, dan nama lama tanpa akun, poin tertinggi dulu.
+     */
+    public function poin(JadwalPengajian $jadwal)
+    {
+        $absensi = Absensi::with(['user', 'diwakilkan.wakil'])->where('jadwal_id', $jadwal->id)->get()->keyBy('user_id');
+
+        $baris = $jadwal->pesertaUsers()->get()->concat($absensi->pluck('user')->filter())->unique('id')
+            ->map(fn (User $u) => ['user_id' => $u->id, 'kode' => $u->kode_pengguna, 'nama' => $u->nama,
+                'wakil' => $absensi->get($u->id)?->diwakilkan?->wakil?->nama, 'absensi' => $absensi->get($u->id)])
+            ->concat(AbsensiWakil::with('wakil')->where('jadwal_id', $jadwal->id)->whereNull('absensi_id')->get()
+                ->map(fn (AbsensiWakil $w) => ['user_id' => null, 'kode' => $w->kode_wakil, 'nama' => $w->nama_lengkap,
+                    'wakil' => $w->wakil?->nama, 'absensi' => $w]))
+            ->map(fn (array $b) => $b + ['status' => $s = $b['absensi']?->status_kehadiran, 'poin' => $s ? Poin::nilai($s) : 0])
+            ->sortBy([['poin', 'desc'], fn ($a, $b) => (int) ! $a['status'] <=> (int) ! $b['status'], fn ($a, $b) => strcasecmp($a['nama'], $b['nama'])])
+            ->values();
+
+        return view('administrator.jadwal.poin', compact('jadwal', 'baris'));
     }
 
     public function edit(JadwalPengajian $jadwal)

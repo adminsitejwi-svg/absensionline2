@@ -147,9 +147,12 @@
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('administrator.jadwal.index') }}" class="rfo-btn rfo-btn-gray">
-                    <i class="ti ti-arrow-left"></i> Kembali
-                </a>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('administrator.jadwal.poin', $jadwal) }}" class="rfo-btn rfo-btn-green"><i class="ti ti-trophy"></i> Poin</a>
+                    <a href="{{ route('administrator.jadwal.index') }}" class="rfo-btn rfo-btn-gray">
+                        <i class="ti ti-arrow-left"></i> Kembali
+                    </a>
+                </div>
             </div>
         </div>
 

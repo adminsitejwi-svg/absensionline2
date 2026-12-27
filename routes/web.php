@@ -57,6 +57,7 @@ Route::middleware(['peran:administrator', 'role:administrator', 'akses'])
 
         // Jadwal pengajian + rekap absensi per jadwal
         Route::resource('jadwal', JadwalController::class);
+        Route::get('/jadwal/{jadwal}/poin', [JadwalController::class, 'poin'])->name('jadwal.poin');
 
         // Absensi
         Route::get('/absensi', [AdminAbsensiController::class, 'index'])->name('absensi.index');
