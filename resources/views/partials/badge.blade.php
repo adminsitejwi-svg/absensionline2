@@ -2,8 +2,8 @@
     $warna = [
         'hadir' => 'bg-emerald-100 text-emerald-700',
         'terlambat' => 'bg-amber-100 text-amber-700',
-        'izin' => 'bg-sky-100 text-sky-700',
-        'sakit' => 'bg-violet-100 text-violet-700',
+        'izin' => 'bg-amber-100 text-amber-700',
+        'sakit' => 'bg-red-100 text-red-700',
         'belum' => 'bg-slate-100 text-slate-600',
         'alpa' => 'bg-red-100 text-red-700',
         'aktif' => 'bg-emerald-100 text-emerald-700',

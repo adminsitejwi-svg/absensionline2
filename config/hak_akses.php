@@ -63,7 +63,6 @@ return [
         'Pendataan Poin Kehadiran' => [
             'data-poin' => [
                 'label' => 'Data Peningkatan Poin',
-                // termasuk Isi Kehadiran (Daerah & Desa)
                 'rute' => ['administrator.poin.*'],
                 'admin' => true,
             ],

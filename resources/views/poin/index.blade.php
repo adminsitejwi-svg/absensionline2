@@ -3,12 +3,11 @@
 {{-- Peningkatan Poin satu akun: milik sendiri, atau milik jamaah yang dibuka administrator --}}
 @php
     use App\Support\Poin;
-    $nilai = Poin::nilai();
-    $total = array_sum($perJenis) * $nilai;
+    $totalPoin = Poin::poin($total);
 @endphp
 
 @section('title', $milikSendiri ? 'Peningkatan Poin' : 'Poin ' . $nama)
-@section('subtitle', (isset($diwakili) ? "Diwakilkan oleh {$diwakili}. " : '') . "Setiap kehadiran mendapat {$nilai} poin, dihitung ulang dari 0 setiap awal tahun")
+@section('subtitle', (isset($diwakili) ? "Diwakilkan oleh {$diwakili}. " : '') . Poin::aturan())
 @section('icon', 'ti-trending-up')
 
 @push('head-sebelum-tema')
@@ -39,14 +38,21 @@
         <div class="poin-ringkas">
             <div class="card poin-total">
                 <span>Total poin {{ $tahun }}</span>
-                <b>{{ $total }}</b>
-                <small>{{ array_sum($perJenis) }} kali hadir</small>
+                <b>{{ $totalPoin }}</b>
+                <small>{{ Poin::hadir($total) }} kali hadir</small>
             </div>
             @foreach (Poin::JENIS as $kunci => $label)
                 <div class="card">
                     <span>Pengajian {{ $label }}</span>
-                    <b>{{ $perJenis[$kunci] * $nilai }}</b>
-                    <small>{{ $perJenis[$kunci] }} kali hadir</small>
+                    <b>{{ Poin::poin($perJenis[$kunci]) }}</b>
+                    <small>{{ Poin::hadir($perJenis[$kunci]) }} kali hadir</small>
+                </div>
+            @endforeach
+            @foreach (['izin', 'sakit'] as $status)
+                <div class="card">
+                    <span>{{ Poin::STATUS[$status] }}</span>
+                    <b><span class="poin-{{ $status }}">{{ $total[$status] }}</span></b>
+                    <small>kali, tanpa poin</small>
                 </div>
             @endforeach
         </div>
@@ -60,24 +66,30 @@
                 <h3 class="text-lg font-bold">Poin yang didapat per bulan</h3>
                 <div data-poin-kolom="{{ json_encode(Poin::seriBulanan($perBulan)) }}"></div>
             </div></div>
+            <div class="card"><div class="card-body">
+                <h3 class="text-lg font-bold">Absensi per Bulan (On Time, Terlambat, Izin, Sakit)</h3>
+                <div data-poin-kolom="{{ json_encode(Poin::seriStatus($perBulan)) }}" data-satuan="kali"></div>
+            </div></div>
         </div>
 
         <div class="card"><div class="card-body">
             <h3 class="text-lg font-bold mb-4">Riwayat poin</h3>
-            @if ($total)
+            @if (array_sum($total))
                 <div class="poin-gulir">
                     <table class="rfo-table dataTable poin-tabel" data-hp="scroll">
-                        <thead><tr><th>Bulan</th><th>Pengajian</th><th class="angka">Kehadiran</th><th class="angka">Poin</th><th class="angka">Total</th></tr></thead>
+                        <thead><tr><th>Bulan</th><th>Pengajian</th>@foreach (Poin::STATUS as $label)<th class="angka">{{ $label }}</th>@endforeach<th class="angka">Poin</th><th class="angka">Total</th></tr></thead>
                         <tbody>
                             @php $berjalan = 0; @endphp
                             @foreach ($perBulan as $bulan => $isi)
                                 @foreach (array_intersect_key(Poin::JENIS, $isi) as $kunci => $label)
-                                    @php $berjalan += $isi[$kunci] * $nilai; @endphp
+                                    @php $poin = Poin::poin($isi[$kunci]); $berjalan += $poin; @endphp
                                     <tr>
                                         <td>{{ Poin::BULAN[$bulan] }}</td>
                                         <td>{{ $label }}</td>
-                                        <td class="angka">{{ $isi[$kunci] }} kali</td>
-                                        <td class="angka">+{{ $isi[$kunci] * $nilai }}</td>
+                                        @foreach (Poin::gabung([$isi[$kunci]]) as $status => $n)
+                                            <td class="angka"><span @class(["poin-{$status}" => $n])>{{ $n }}</span></td>
+                                        @endforeach
+                                        <td class="angka">+{{ $poin }}</td>
                                         <td class="angka"><b>{{ $berjalan }}</b></td>
                                     </tr>
                                 @endforeach

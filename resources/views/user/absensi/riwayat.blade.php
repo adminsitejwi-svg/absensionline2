@@ -11,14 +11,12 @@
     <style>
         /* badge status kehadiran (warna mengikuti badge Log Aktivitas) */
         .rfo-page .badge-hadir { color: #16a34a !important; background: #e6f8ee !important; }
-        .rfo-page .badge-terlambat { color: #d97706 !important; background: #fff4e0 !important; }
-        .rfo-page .badge-izin { color: #2563eb !important; background: #e8f0fe !important; }
-        .rfo-page .badge-sakit { color: #7c3aed !important; background: #f1ebff !important; }
+        .rfo-page .badge-izin { color: #854d0e !important; background: #fef08a !important; }
+        .rfo-page .badge-sakit { color: #dc2626 !important; background: #fee2e2 !important; }
         .rfo-page .badge-alpa { color: #ef4444 !important; background: #feecec !important; }
         html.dark .rfo-page .badge-hadir { color: #86efac !important; background: rgba(34, 197, 94, .16) !important; }
-        html.dark .rfo-page .badge-terlambat { color: #fcd34d !important; background: rgba(245, 158, 11, .16) !important; }
-        html.dark .rfo-page .badge-izin { color: #bfdbfe !important; background: rgba(59, 130, 246, .2) !important; }
-        html.dark .rfo-page .badge-sakit { color: #ddd6fe !important; background: rgba(139, 92, 246, .2) !important; }
+        html.dark .rfo-page .badge-izin { color: #fde047 !important; background: rgba(234, 179, 8, .2) !important; }
+        html.dark .rfo-page .badge-sakit { color: #fca5a5 !important; background: rgba(239, 68, 68, .24) !important; }
         html.dark .rfo-page .badge-alpa { color: #fca5a5 !important; background: rgba(239, 68, 68, .16) !important; }
 
         /* kolom keterangan & pengajian boleh turun baris */
@@ -29,7 +27,6 @@
 @php
     $ikonStatus = [
         'hadir' => ['ti-circle-check', 'Hadir'],
-        'terlambat' => ['ti-clock-exclamation', 'Terlambat'],
         'izin' => ['ti-mail', 'Izin'],
         'sakit' => ['ti-first-aid-kit', 'Sakit'],
         'alpa' => ['ti-circle-x', 'Tidak Hadir'],
@@ -42,18 +39,18 @@
         'jam' => $a->jam_absensi?->format('H:i:s') ?? '-',
         'pengajian' => $a->jadwal?->nama_pengajian ?? '-',
         'lokasi' => $a->jadwal?->lokasi ?? '-',
-        'status' => $a->status_kehadiran,
+        'status' => $a->statusTampil(),
         'metode' => $a->labelMetode(),
-        'keterangan' => $a->keterangan ?: '-',
+        'keterangan' => $a->keteranganTampil(),
     ])->concat($wakil->map(fn ($w) => [
         'ts' => ($w->jam_absensi ?? $w->created_at)?->timestamp ?? 0,
         'tanggal' => $w->tanggal_absensi?->format('d-m-Y'),
         'jam' => $w->jam_absensi?->format('H:i:s') ?? '-',
         'pengajian' => $w->jadwal?->nama_pengajian ?? '-',
         'lokasi' => $w->jadwal?->lokasi ?? '-',
-        'status' => $w->status_kehadiran,
+        'status' => $w->statusTampil(),
         'metode' => 'Diwakilkan',
-        'keterangan' => 'Mewakili: ' . $w->nama_lengkap . ' (' . $w->kode_wakil . ')' . ($w->keterangan ? ' — ' . $w->keterangan : ''),
+        'keterangan' => $w->keteranganTampil() . ' — Mewakili: ' . $w->nama_lengkap . ' (' . $w->kode_wakil . ')',
     ]))->concat($tidakHadir->map(fn ($j) => [
         'ts' => $j->waktu('absensi_selesai')->timestamp,
         'tanggal' => $j->tanggal->format('d-m-Y'),

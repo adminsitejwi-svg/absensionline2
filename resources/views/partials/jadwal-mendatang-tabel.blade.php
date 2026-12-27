@@ -41,7 +41,7 @@
                                 </td>
                                 <td class="wrap">
                                     <span class="font-semibold">{{ $j->nama_pengajian }}</span>
-                                    <div class="jd-sub">{{ $j->lokasi }}</div>
+                                    <div class="jd-sub">{{ $j->labelKategori() }} · {{ $j->lokasi }}</div>
                                 </td>
                                 <td data-order="{{ $j->tanggal->format('Y-m-d') }} {{ $j->jam('jam_mulai') }}">
                                     {{ $j->tanggal->translatedFormat('l, d M Y') }}

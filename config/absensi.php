@@ -2,9 +2,9 @@
 
 return [
 
-    // Peningkatan Poin: nilai setiap kehadiran & tahun pertama perhitungan (lihat App\Support\Poin)
+    // Peningkatan Poin: nilai per status_kehadiran (hadir = On Time) & tahun pertama perhitungan (lihat App\Support\Poin)
     'poin' => [
-        'nilai' => 5,
+        'nilai' => ['hadir' => 5, 'terlambat' => 4, 'izin' => 0, 'sakit' => 0],
         'mulai_tahun' => 2026,
     ],
 

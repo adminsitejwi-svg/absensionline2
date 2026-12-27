@@ -213,7 +213,6 @@
         'riwayat absensi': ['ti-clock-check', 'Kehadiran Saya'],
         'absensi diwakilkan': ['ti-users-plus', 'Catat Jamaah Lain'],
         'data peningkatan poin': ['ti-chart-bar', 'Poin Semua Jamaah'],
-        'isi kehadiran': ['ti-pencil', 'Daerah & Desa'],
         'peningkatan poin': ['ti-trending-up', 'Poin Saya'],
         'profile': ['ti-user-circle', 'Akun Saya']
     };

@@ -62,9 +62,9 @@ class JadwalController extends Controller
     {
         $jadwal->load('administrator');
 
-        $absensi = Absensi::where('jadwal_id', $jadwal->id)->get()->keyBy('user_id');
+        $absensi = Absensi::with('diwakilkan.wakil')->where('jadwal_id', $jadwal->id)->get()->keyBy('user_id');
 
-        // absensi diwakilkan pada jadwal ini (nama diketik manual, atas nama akun yang mewakili)
+        // absensi diwakilkan pada jadwal ini (dicatat akun lain)
         $wakil = AbsensiWakil::with('wakil')->where('jadwal_id', $jadwal->id)->latest('created_at')->get();
 
         $peserta = $jadwal->pesertaUsers()
@@ -141,6 +141,7 @@ class JadwalController extends Controller
     {
         $request->validate([
             'nama_pengajian' => ['required', 'string', 'max:150'],
+            'kategori' => ['required', Rule::in(array_keys(JadwalPengajian::KATEGORI))],
             'tanggal' => ['required', 'date'],
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
@@ -152,14 +153,15 @@ class JadwalController extends Controller
             'status' => ['required', Rule::in(JadwalPengajian::STATUS)],
             'semua_peserta' => ['nullable', 'boolean'],
             'peserta' => ['required_without:semua_peserta', 'array'],
-            'peserta.*' => ['integer', Rule::exists('users', 'id')->where('role', 'user')],
+            'peserta.*' => ['integer', Rule::exists('users', 'id')],
         ], [
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
             'batas_terlambat.after_or_equal' => 'Batas terlambat harus sama/setelah absensi dibuka.',
             'absensi_selesai.after_or_equal' => 'Absensi ditutup harus sama/setelah batas terlambat.',
-            'peserta.required_without' => 'Pilih minimal satu peserta atau centang "Semua jamaah".',
+            'peserta.required_without' => 'Pilih minimal satu peserta atau centang "Semua akun aktif".',
         ], [
             'nama_pengajian' => 'nama pengajian',
+            'kategori' => 'kategori kegiatan',
             'jam_mulai' => 'jam mulai',
             'jam_selesai' => 'jam selesai',
             'absensi_mulai' => 'absensi dibuka',
@@ -168,7 +170,7 @@ class JadwalController extends Controller
         ]);
 
         return $request->only([
-            'nama_pengajian', 'tanggal', 'jam_mulai', 'jam_selesai', 'absensi_mulai',
+            'nama_pengajian', 'kategori', 'tanggal', 'jam_mulai', 'jam_selesai', 'absensi_mulai',
             'absensi_selesai', 'batas_terlambat', 'lokasi', 'keterangan', 'status',
         ]);
     }
@@ -179,16 +181,18 @@ class JadwalController extends Controller
     private function pesertaDariRequest(Request $request): array
     {
         if ($request->boolean('semua_peserta')) {
-            return User::where('role', 'user')->where('status', true)->pluck('id')->all();
+            return User::where('status', true)->pluck('id')->all();
         }
 
         return array_map('intval', $request->input('peserta', []));
     }
 
+    /**
+     * Semua akun aktif (jamaah & administrator), sama dengan akun yang dapat login.
+     */
     private function daftarUser()
     {
-        return User::where('role', 'user')
-            ->where('status', true)
+        return User::where('status', true)
             ->orderBy('nama')
             ->get();
     }

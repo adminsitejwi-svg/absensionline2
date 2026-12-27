@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Absensi;
 use App\Models\AbsensiWakil;
 use App\Models\JadwalPengajian;
 use App\Models\User;
+use App\Support\Poin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -40,7 +42,26 @@ class AbsenWakilTest extends TestCase
     {
         $rute = $akun->isAdministrator() ? 'administrator' : 'user';
 
+        // nama dipilih dari akun peserta jadwal
+        $data['user_id'] = $this->akun($data['nama_lengkap'])->id;
+        unset($data['nama_lengkap']);
+
         return $this->actingAs($akun)->post(route("{$rute}.wakil.store"), $data + ['jadwal_id' => $this->jadwal->id]);
+    }
+
+    private function akun(string $nama): User
+    {
+        $akun = User::whereRaw('LOWER(nama) = ?', [mb_strtolower($nama)])->first() ?? User::factory()->create(['role' => 'user', 'nama' => $nama]);
+        $this->jadwal->pesertaUsers()->syncWithoutDetaching([$akun->id]);
+
+        return $akun;
+    }
+
+    /** data lama: nama diketik manual, tanpa akun */
+    private function wakilLama(string $nama): AbsensiWakil
+    {
+        return AbsensiWakil::create(['kode_wakil' => AbsensiWakil::buatKode($nama), 'jadwal_id' => $this->jadwal->id, 'diwakili_oleh' => $this->pencatat->id,
+            'nama_lengkap' => $nama, 'tanggal_absensi' => '2026-11-16', 'jam_absensi' => now(), 'status_kehadiran' => 'hadir']);
     }
 
     public function test_pages_render_for_both_roles(): void
@@ -49,18 +70,18 @@ class AbsenWakilTest extends TestCase
             $this->actingAs($akun)->get(route("{$role}.wakil.index"))->assertOk();
             $this->actingAs($akun)->get(route("{$role}.wakil.create"))
                 ->assertOk()
-                ->assertSee('name="nama_lengkap"', false); // nama diketik manual
+                ->assertSee('name="user_id"', false)->assertSee('Kategori Kegiatan')->assertSee('Jam Kehadiran');
         }
     }
 
-    public function test_manual_name_goes_to_history_and_rekap_of_representing_account(): void
+    public function test_hadir_tercatat_di_akun_yang_diwakili_dan_riwayat_yang_mewakili(): void
     {
-        $this->kirim($this->pencatat, ['nama_lengkap' => '  Nur   Aisyah ', 'status' => 'hadir'])
+        $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir'])
             ->assertRedirect(route('user.wakil.index'));
 
         $w = AbsensiWakil::firstOrFail();
         $this->assertSame('WK-NA-001', $w->kode_wakil);
-        $this->assertSame('Nur Aisyah', $w->nama_lengkap); // spasi dirapikan
+        $this->assertSame('Nur Aisyah', $w->nama_lengkap);
         $this->assertSame('hadir', $w->status_kehadiran);
         $this->assertSame($this->pencatat->id, $w->diwakili_oleh);
 
@@ -74,8 +95,62 @@ class AbsenWakilTest extends TestCase
         $this->actingAs($this->admin)->get(route('administrator.jadwal.show', $this->jadwal))
             ->assertSee('WK-NA-001')->assertSee('Nur Aisyah');
 
-        // pencatat tetap bisa absen untuk dirinya sendiri (tabel terpisah)
-        $this->assertSame(0, \App\Models\Absensi::count());
+        // absensi & poin masuk ke akun yang diwakili, dihitung satu kali
+        $nur = $this->akun('Nur Aisyah');
+        $absensi = Absensi::sole();
+        $this->assertSame([$nur->id, 'hadir', 'diwakilkan'], [$absensi->user_id, $absensi->status_kehadiran, $absensi->metode_absensi]);
+        $this->assertSame('On Time — Diwakilkan oleh Ahmad Fauzi', $absensi->keteranganTampil());
+        $this->actingAs($nur)->get(route('user.absensi.riwayat'))->assertSee('On Time — Diwakilkan oleh Ahmad Fauzi');
+        $this->assertSame(['kelompok' => ['hadir' => 1]], Poin::kehadiran(2026)[$nur->id][11]);
+        $this->assertArrayNotHasKey($this->pencatat->id, Poin::kehadiran(2026));
+        $this->assertSame([], Poin::wakil(2026));
+        $this->actingAs($this->admin)->get(route('administrator.jadwal.show', $this->jadwal))->assertSee('0 akun · 1 diwakilkan');
+
+        // yang diwakili tidak bisa absen lagi, yang mewakili masih bisa
+        $this->actingAs($nur)->post(route('user.absensi.store', $this->jadwal), ['status' => 'hadir'])->assertSessionHas('error');
+        $this->actingAs($this->pencatat)->post(route('user.absensi.store', $this->jadwal), ['status' => 'hadir'])->assertSessionHas('success');
+    }
+
+    public function test_pilihan_nama_hanya_akun_yang_belum_absen(): void
+    {
+        $belum = $this->akun('Belum Absen');
+        $sudah = $this->akun('Sudah Absen');
+        Absensi::create(['user_id' => $sudah->id, 'jadwal_id' => $this->jadwal->id, 'tanggal_absensi' => '2026-11-16', 'status_kehadiran' => 'izin', 'metode_absensi' => 'form']);
+        $bukanPeserta = User::factory()->create(['role' => 'user', 'nama' => 'Bukan Peserta']);
+        $nonaktif = $this->akun('Akun Nonaktif');
+        $nonaktif->update(['status' => false]);
+
+        $akun = $this->actingAs($this->pencatat)->get(route('user.wakil.create'))->assertOk()->viewData('akun')[$this->jadwal->id];
+        $this->assertSame([$this->admin->id, $belum->id], $akun->pluck('id')->all());
+
+        foreach ([$sudah, $bukanPeserta, $nonaktif, $this->pencatat] as $u) {
+            $this->post(route('user.wakil.store'), ['jadwal_id' => $this->jadwal->id, 'user_id' => $u->id, 'status' => 'hadir'])->assertSessionHasErrors('user_id');
+        }
+        $this->assertSame(0, AbsensiWakil::count());
+    }
+
+    public function test_perubahan_dan_penghapusan_sama_di_kedua_data(): void
+    {
+        $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir']);
+        $w = AbsensiWakil::sole();
+
+        // diubah oleh yang mewakili; nama akun tidak berubah
+        $this->put(route('user.wakil.update', $w), ['nama_lengkap' => 'Nama Lain', 'status' => 'sakit', 'keterangan' => 'Demam'])->assertSessionHasNoErrors();
+        $a = Absensi::sole();
+        $this->assertSame(['sakit', null, 'Demam', 'Nur Aisyah'], [$a->status_kehadiran, $a->jam_absensi, $a->keterangan, $w->refresh()->nama_lengkap]);
+
+        // diubah administrator lewat Absensi Individu
+        $this->actingAs($this->admin)->post(route('administrator.absensi.store', $this->jadwal), ['user_id' => $a->user_id, 'status_kehadiran' => 'terlambat', 'keterangan' => 'Macet'])->assertSessionHasNoErrors();
+        $this->assertSame(['terlambat', 'Macet'], [$w->refresh()->status_kehadiran, $w->keterangan]);
+        $this->assertSame('diwakilkan', $a->refresh()->metode_absensi);
+        $this->assertSame('2026-11-16 19:10:00', $w->jam_absensi->format('Y-m-d H:i:s'));
+
+        $this->delete(route('administrator.absensi.destroy', $a));
+        $this->assertSame(0, AbsensiWakil::count());
+
+        $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir'])->assertSessionHasNoErrors();
+        $this->delete(route('user.wakil.destroy', AbsensiWakil::sole()));
+        $this->assertSame(0, Absensi::count());
     }
 
     public function test_one_account_can_represent_several_people_and_codes_are_sequential(): void
@@ -94,7 +169,7 @@ class AbsenWakilTest extends TestCase
     public function test_same_name_cannot_be_recorded_twice_on_same_schedule(): void
     {
         $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir'])->assertSessionHasNoErrors();
-        $this->kirim($this->admin, ['nama_lengkap' => 'nur aisyah', 'status' => 'hadir'])->assertSessionHasErrors('nama_lengkap');
+        $this->kirim($this->admin, ['nama_lengkap' => 'nur aisyah', 'status' => 'hadir'])->assertSessionHasErrors('user_id');
 
         $this->assertSame(1, AbsensiWakil::count());
     }
@@ -116,8 +191,7 @@ class AbsenWakilTest extends TestCase
 
     public function test_owner_can_update_and_code_stays(): void
     {
-        $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir']);
-        $w = AbsensiWakil::firstOrFail();
+        $w = $this->wakilLama('Nur Aisyah');
 
         $this->actingAs($this->pencatat)
             ->put(route('user.wakil.update', $w), ['nama_lengkap' => 'Nur Aisyah Zahra', 'status' => 'sakit', 'keterangan' => 'Demam'])
@@ -138,9 +212,8 @@ class AbsenWakilTest extends TestCase
 
     public function test_update_rejects_duplicate_name_on_same_schedule(): void
     {
-        $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir']);
-        $this->kirim($this->pencatat, ['nama_lengkap' => 'Budi Santoso', 'status' => 'hadir']);
-        $budi = AbsensiWakil::where('nama_lengkap', 'Budi Santoso')->firstOrFail();
+        $this->wakilLama('Nur Aisyah');
+        $budi = $this->wakilLama('Budi Santoso');
 
         $this->actingAs($this->pencatat)
             ->put(route('user.wakil.update', $budi), ['nama_lengkap' => 'NUR AISYAH', 'status' => 'hadir'])
@@ -170,8 +243,7 @@ class AbsenWakilTest extends TestCase
 
     public function test_rekap_page_shows_both_tables_and_admin_can_edit_delete_wakil(): void
     {
-        $this->kirim($this->pencatat, ['nama_lengkap' => 'Nur Aisyah', 'status' => 'hadir']);
-        $w = AbsensiWakil::firstOrFail();
+        $w = $this->wakilLama('Nur Aisyah');
 
         $this->actingAs($this->admin)->get(route('administrator.absensi.index'))
             ->assertOk()

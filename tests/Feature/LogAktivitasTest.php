@@ -16,6 +16,7 @@ class LogAktivitasTest extends TestCase
     {
         return $ubah + [
             'nama_pengajian' => 'Kajian Ahad',
+            'kategori' => 'kelompok',
             'tanggal' => '2026-11-20',
             'jam_mulai' => '08:00',
             'jam_selesai' => '10:00',

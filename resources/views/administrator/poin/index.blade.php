@@ -2,24 +2,21 @@
 
 @php
     use App\Support\Poin;
-    $periode = ($bulan ? Poin::BULAN[$bulan] . ' ' : '') . $tahun;
-    $teratas = $rekap->where('poin', '>', 0)->take(10)->map(fn ($r) => [
+    $periode = ($bulan ? Poin::BULAN[$bulan] : 'Januari - Desember') . ' ' . $tahun;
+    // semua yang sudah memiliki poin, tertinggi dulu
+    $peringkat = $rekap->where('poin', '>', 0)->map(fn ($r) => [
         'nama' => $r['nama'] . ($r['wakil'] ? ' (diwakilkan)' : ''),
-        'poin' => array_map(fn ($n) => $n * Poin::nilai(), $r['perJenis']),
+        'poin' => array_map(Poin::poin(...), $r['perJenis']),
     ])->values();
 @endphp
 
 @section('title', 'Data Peningkatan Poin')
-@section('subtitle', 'Setiap kehadiran mendapat ' . Poin::nilai() . ' poin, dihitung ulang dari 0 setiap awal tahun')
+@section('subtitle', Poin::aturan())
 @section('icon', 'ti-chart-bar')
 
 @push('head-sebelum-tema')
     @include('partials.poin-aset')
 @endpush
-
-@section('aksi')
-    <a href="{{ route('administrator.poin.isi', array_filter(['tahun' => $tahun, 'bulan' => $bulan])) }}" class="rfo-btn rfo-btn-green"><i class="ti ti-pencil"></i> Isi Kehadiran</a>
-@endsection
 
 @section('content')
     <div class="rfo-page poin">
@@ -52,13 +49,17 @@
         <div class="{{ $bulan ? '' : 'poin-dua' }}">
             @unless ($bulan)
                 <div class="card"><div class="card-body">
-                    <h3 class="text-lg font-bold">Poin semua jamaah per bulan</h3>
+                    <h3 class="text-lg font-bold">Poin Semua Jamaah per Bulan (Daerah, Desa, Kelompok)</h3>
                     <div data-poin-kolom="{{ json_encode(Poin::seriBulanan($gabungan)) }}"></div>
+                </div></div>
+                <div class="card"><div class="card-body">
+                    <h3 class="text-lg font-bold">Absensi Semua Jamaah per Bulan (On Time, Terlambat, Izin, Sakit)</h3>
+                    <div data-poin-kolom="{{ json_encode(Poin::seriStatus($gabungan)) }}" data-satuan="kali"></div>
                 </div></div>
             @endunless
             <div class="card"><div class="card-body">
-                <h3 class="text-lg font-bold">10 poin tertinggi, {{ $periode }}</h3>
-                <div data-poin-peringkat="{{ $teratas->toJson() }}"></div>
+                <h3 class="text-lg font-bold">Poin Absensi Remaja Dan Remaji {{ $periode }}</h3>
+                <div data-poin-peringkat="{{ $peringkat->toJson() }}"></div>
             </div></div>
         </div>
 
@@ -70,7 +71,7 @@
             <div class="table-scroll">
                 <table id="poinTable" class="rfo-table display nowrap" style="width:100%" data-hp="scroll">
                     <thead>
-                        <tr><th>No</th><th>Aksi</th><th>Kode</th><th>Nama</th><th>Diwakilkan Oleh</th><th>Daerah</th><th>Desa</th><th>Kelompok</th><th>Total Hadir</th><th>Poin</th></tr>
+                        <tr><th>No</th><th>Aksi</th><th>Kode</th><th>Nama</th><th>Diwakilkan Oleh</th><th>Daerah</th><th>Desa</th><th>Kelompok</th><th>On Time</th><th>Terlambat</th><th>Izin</th><th>Sakit</th><th>Poin</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($rekap as $r)
@@ -80,10 +81,12 @@
                                 <td>{{ $r['wakil'] ? '-' : $r['user']->kode_pengguna }}</td>
                                 <td class="font-semibold">{{ $r['nama'] }}</td>
                                 <td>{{ $r['wakil'] ? $r['user']->nama : '-' }}</td>
-                                @foreach ($r['perJenis'] as $n)
-                                    <td>{{ $n }}</td>
+                                @foreach ($r['perJenis'] as $sel)
+                                    <td>{{ Poin::hadir($sel) }}</td>
                                 @endforeach
-                                <td>{{ $r['hadir'] }}</td>
+                                @foreach ($r['total'] as $status => $n)
+                                    <td><span @class(["poin-{$status}" => $n])>{{ $n }}</span></td>
+                                @endforeach
                                 <td><b>{{ $r['poin'] }}</b></td>
                             </tr>
                         @endforeach
@@ -101,7 +104,7 @@
                 pageLength: 10,
                 lengthMenu: [[10, 25, 50, -1], [10, 25, 50, 'Semua']],
                 columnDefs: [{ targets: [0, 1], orderable: false, searchable: false }],
-                order: [[9, 'desc']],
+                order: [[12, 'desc']],
                 language: {
                     lengthMenu: '_MENU_',
                     info: 'Menampilkan _START_-_END_ dari _TOTAL_ jamaah',

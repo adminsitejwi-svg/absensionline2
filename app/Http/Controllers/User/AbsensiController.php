@@ -120,7 +120,7 @@ class AbsensiController extends Controller
             return redirect()->route(self::rute($user) . 'index')->with('error', 'Anda sudah tercatat absen pada jadwal ini.');
         }
 
-        $label = ucfirst($status);
+        $label = $absensi->labelLengkap();
         $rincian = $hadir ? "pukul {$sekarang->format('H:i')}" : "dengan deskripsi: {$absensi->keterangan}";
 
         ActivityLogger::tambah('absensi', $absensi, "Absen {$label} pada \"{$jadwal->nama_pengajian}\" {$rincian}.");
@@ -134,7 +134,7 @@ class AbsensiController extends Controller
         $user = $request->user();
 
         // semua data dikirim sekaligus lalu diolah DataTables (cari, urutan, halaman) di browser
-        $riwayat = Absensi::with('jadwal')
+        $riwayat = Absensi::with(['jadwal', 'diwakilkan.wakil'])
             ->where('user_id', $user->id)
             ->orderByDesc('tanggal_absensi')
             ->orderByDesc('jam_absensi')
@@ -149,7 +149,7 @@ class AbsensiController extends Controller
             ->sortByDesc('tanggal')
             ->values();
 
-        // absen yang diwakilkan oleh akun ini (nama diketik manual)
+        // absen yang diwakilkan oleh akun ini untuk orang lain
         $wakil = AbsensiWakil::with('jadwal')
             ->where('diwakili_oleh', $user->id)
             ->get();

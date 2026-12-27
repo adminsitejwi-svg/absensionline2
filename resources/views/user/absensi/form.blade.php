@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-{{-- Form absensi: nama dari akun yang login, acara dari jadwal, jam kehadiran dari server (gaya form Absensi Diwakilkan) --}}
+{{-- Form absensi: nama dari akun yang login, acara & kategori dari jadwal, jam kehadiran dari server (gaya form Absensi Diwakilkan) --}}
 @php
     $statusAwal = old('status', 'hadir');
     $perluDeskripsi = in_array($statusAwal, ['izin', 'sakit'], true);
 @endphp
 
 @section('title', 'Form Absensi')
-@section('subtitle', 'Pilih status kehadiran Anda, lalu simpan')
+@section('subtitle', 'Data sudah terisi otomatis. Tekan Simpan Absensi jika Anda hadir')
 @section('icon', 'ti-clipboard-check')
 @section('error-di-form', '1')
 
@@ -48,11 +48,16 @@
                     </div>
 
                     <div class="rf-group">
+                        <label class="rf-label" for="kategori"><i class="ti ti-category"></i> Kategori Kegiatan</label>
+                        <input type="text" id="kategori" class="rf-input" value="{{ $jadwal->labelKategori() }}" readonly>
+                    </div>
+
+                    <div class="rf-group">
                         <label class="rf-label" for="jamKehadiran"><i class="ti ti-clock"></i> Jam Kehadiran</label>
                         {{-- hanya tampilan; jam yang disimpan selalu jam server saat form dikirim --}}
                         <input type="text" id="jamKehadiran" class="rf-input" value="{{ $perluDeskripsi ? '-' : now()->format('H:i:s') }}" readonly
                             data-detik="{{ now()->secondsSinceMidnight() }}">
-                        <p class="mt-1 text-sm opacity-80">Terisi otomatis saat disimpan. Setelah pukul {{ $jadwal->jam('batas_terlambat') }}, Hadir tercatat sebagai Terlambat.</p>
+                        <p class="mt-1 text-sm opacity-80">Terisi otomatis saat disimpan. Setelah pukul {{ $jadwal->jam('batas_terlambat') }}, Hadir tercatat dengan keterangan Terlambat.</p>
                     </div>
 
                     <div class="rf-group">

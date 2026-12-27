@@ -76,7 +76,6 @@
             ],
             'Pendataan Poin Kehadiran' => [
                 ['route' => 'administrator.poin.index', 'label' => 'Data Peningkatan Poin', 'icon' => 'ti-chart-bar'],
-                ['route' => 'administrator.poin.isi', 'label' => 'Isi Kehadiran', 'icon' => 'ti-pencil'],
                 ['route' => 'administrator.poin-saya.index', 'label' => 'Peningkatan Poin', 'icon' => 'ti-trending-up'],
             ],
             // Data Jamaah & Profile dalam satu kelompok

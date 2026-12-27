@@ -28,6 +28,18 @@
                     value="{{ old('nama_pengajian', $jadwal->nama_pengajian) }}" placeholder="cth. Kajian Rutin Malam Jumat">
             </div>
 
+            <div>
+                <label class="mb-1 block text-sm font-medium" for="kategori">Kategori Kegiatan</label>
+                @php $kategori = old('kategori', $jadwal->exists ? $jadwal->kategori : ''); @endphp
+                <select name="kategori" id="kategori" required class="{{ $input }}">
+                    <option value="" disabled @selected(! $kategori)>Pilih kategori</option>
+                    @foreach (\App\Models\JadwalPengajian::KATEGORI as $nilai => $label)
+                        <option value="{{ $nilai }}" @selected($kategori === $nilai)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-xs text-slate-500">Terisi otomatis di form absensi, dan poin kehadiran masuk ke kategori ini.</p>
+            </div>
+
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label class="mb-1 block text-sm font-medium">Tanggal</label>
@@ -72,7 +84,7 @@
                         <input type="time" name="absensi_selesai" required class="{{ $input }} bg-white" value="{{ $nilaiJam('absensi_selesai', '21:00') }}">
                     </div>
                 </div>
-                <p class="mt-2 text-xs text-slate-600">Absen sampai batas terlambat = <b>Hadir</b>, setelahnya sampai absensi ditutup = <b>Terlambat</b>.</p>
+                <p class="mt-2 text-xs text-slate-600">Absen sampai batas terlambat = Hadir dengan keterangan <b>On Time</b>, setelahnya sampai absensi ditutup = Hadir dengan keterangan <b>Terlambat</b>.</p>
             </div>
 
             <div>
@@ -93,11 +105,11 @@
             <p class="mb-3 text-sm text-slate-500">Hanya peserta terpilih yang dapat absen di jadwal ini.</p>
 
             <label class="mb-3 flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm font-medium">
-                <input type="checkbox" name="semua_peserta" value="1" id="semuaPeserta" @checked(old('semua_peserta', ! $jadwal->exists))>
-                Semua jamaah aktif ({{ $users->count() }})
+                <input type="checkbox" name="semua_peserta" value="1" id="semuaPeserta" @checked(old() ? old('semua_peserta') : ! $jadwal->exists)>
+                Semua akun aktif ({{ $users->count() }})
             </label>
 
-            <input type="search" id="cariPeserta" placeholder="Cari jamaah..."
+            <input type="search" id="cariPeserta" placeholder="Cari peserta..."
                 class="mb-2 w-full rounded-lg border px-3 py-2 text-sm">
 
             <div id="daftarPeserta" class="max-h-96 space-y-1 overflow-y-auto pr-1">
@@ -110,7 +122,7 @@
                         </span>
                     </label>
                 @empty
-                    <p class="text-sm text-slate-500">Belum ada jamaah terdaftar.</p>
+                    <p class="text-sm text-slate-500">Belum ada akun terdaftar.</p>
                 @endforelse
             </div>
         </section>
@@ -127,9 +139,14 @@
         (() => {
             const semua = document.getElementById('semuaPeserta');
             const daftar = document.getElementById('daftarPeserta');
-            const sinkron = () => daftar.classList.toggle('opacity-40', semua.checked);
-            semua.addEventListener('change', sinkron);
-            sinkron();
+            const kotak = [...daftar.querySelectorAll('input[name="peserta[]"]')];
+
+            // "Semua akun aktif" mencentang / mengosongkan semua nama; melepas satu nama melepas "Semua"
+            const centangSemua = () => kotak.forEach((k) => { k.checked = semua.checked; });
+            const cekSemua = () => { semua.checked = kotak.length > 0 && kotak.every((k) => k.checked); };
+            semua.addEventListener('change', centangSemua);
+            daftar.addEventListener('change', cekSemua);
+            semua.checked ? centangSemua() : cekSemua();
 
             document.getElementById('cariPeserta').addEventListener('input', (e) => {
                 const q = e.target.value.toLowerCase();

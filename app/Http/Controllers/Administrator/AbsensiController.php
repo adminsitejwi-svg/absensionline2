@@ -21,7 +21,7 @@ class AbsensiController extends Controller
      */
     public function index()
     {
-        $absensi = Absensi::with(['user', 'jadwal'])
+        $absensi = Absensi::with(['user', 'jadwal', 'diwakilkan.wakil'])
             ->orderByDesc('tanggal_absensi')
             ->orderByDesc('jam_absensi')
             ->get();
@@ -55,7 +55,8 @@ class AbsensiController extends Controller
 
         // Hadir <-> Terlambat: metode asal dipertahankan. Perubahan lain & catatan baru menjadi manual.
         $statusHadir = in_array($data['status_kehadiran'], ['hadir', 'terlambat'], true);
-        $metodeTetap = $absensi->exists && ($absensi->status_kehadiran === $data['status_kehadiran']
+        // Absensi yang diwakilkan tetap tercatat diwakilkan.
+        $metodeTetap = $absensi->exists && ($absensi->metode_absensi === 'diwakilkan' || $absensi->status_kehadiran === $data['status_kehadiran']
             || ($statusHadir && in_array($absensi->status_kehadiran, ['hadir', 'terlambat'], true)));
 
         $absensi->fill([
@@ -69,7 +70,7 @@ class AbsensiController extends Controller
         ])->save();
 
         $nama = User::find($data['user_id'])?->nama;
-        $keterangan = "{$nama} dicatat {$data['status_kehadiran']} (manual) pada \"{$jadwal->nama_pengajian}\".";
+        $keterangan = "{$nama} dicatat {$absensi->labelLengkap()} secara manual pada \"{$jadwal->nama_pengajian}\".";
         $baru
             ? ActivityLogger::tambah('absensi', $absensi, $keterangan)
             : ActivityLogger::ubah('absensi', $absensi, $lama, $keterangan);
@@ -102,7 +103,9 @@ class AbsensiController extends Controller
      */
     public function updateWakil(Request $request, AbsensiWakil $wakil)
     {
-        $request->merge(['nama_lengkap' => preg_replace('/\s+/', ' ', trim((string) $request->input('nama_lengkap')))]);
+        // nama dari akun tidak dapat diubah; hanya nama lama yang diketik manual
+        $request->merge(['nama_lengkap' => $wakil->absensi_id ? $wakil->nama_lengkap
+            : preg_replace('/\s+/', ' ', trim((string) $request->input('nama_lengkap')))]);
 
         $data = $request->validate([
             'nama_lengkap' => ['required', 'string', 'min:3', 'max:150'],

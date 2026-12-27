@@ -16,13 +16,11 @@
     @include('partials.rfo-assets')
     <style>
         .rfo-page .badge-hadir { color: #16a34a !important; background: #e6f8ee !important; }
-        .rfo-page .badge-terlambat { color: #d97706 !important; background: #fff4e0 !important; }
-        .rfo-page .badge-izin { color: #2563eb !important; background: #e8f0fe !important; }
-        .rfo-page .badge-sakit { color: #7c3aed !important; background: #f1ebff !important; }
+        .rfo-page .badge-izin { color: #854d0e !important; background: #fef08a !important; }
+        .rfo-page .badge-sakit { color: #dc2626 !important; background: #fee2e2 !important; }
         html.dark .rfo-page .badge-hadir { color: #86efac !important; background: rgba(34, 197, 94, .16) !important; }
-        html.dark .rfo-page .badge-terlambat { color: #fcd34d !important; background: rgba(245, 158, 11, .16) !important; }
-        html.dark .rfo-page .badge-izin { color: #bfdbfe !important; background: rgba(59, 130, 246, .2) !important; }
-        html.dark .rfo-page .badge-sakit { color: #ddd6fe !important; background: rgba(139, 92, 246, .2) !important; }
+        html.dark .rfo-page .badge-izin { color: #fde047 !important; background: rgba(234, 179, 8, .2) !important; }
+        html.dark .rfo-page .badge-sakit { color: #fca5a5 !important; background: rgba(239, 68, 68, .24) !important; }
         #wakilTable td.wrap { white-space: normal !important; min-width: 150px; max-width: 260px; }
         /* kolom lebih rapat agar kolom Aksi muat tanpa digeser */
         #wakilTable.dataTable thead th { padding-left: 10px !important; padding-right: 22px !important; }
@@ -37,7 +35,6 @@
 @php
     $ikonStatus = [
         'hadir' => ['ti-circle-check', 'Hadir'],
-        'terlambat' => ['ti-clock-exclamation', 'Terlambat'],
         'izin' => ['ti-mail', 'Izin'],
         'sakit' => ['ti-first-aid-kit', 'Sakit'],
     ];
@@ -79,7 +76,7 @@
                         <tbody>
                             @foreach ($data as $a)
                                 @php
-                                    [$ikon, $label] = $ikonStatus[$a->status_kehadiran] ?? ['ti-point', ucfirst($a->status_kehadiran)];
+                                    [$ikon, $label] = $ikonStatus[$a->statusTampil()] ?? ['ti-point', $a->labelStatus()];
                                     // isi pop-up Lihat
                                     $detail = [
                                                     'Kode Wakil' => $a->kode_wakil,
@@ -89,7 +86,7 @@
                                                     'Lokasi' => $a->jadwal?->lokasi ?? '-',
                                                     'Status Kehadiran' => $label,
                                                     'Jam Absen' => $a->jam_absensi?->format('H:i:s') ?? '-',
-                                                    'Keterangan' => $a->keterangan ?: '-',
+                                                    'Keterangan' => $a->keteranganTampil(),
                                                     'Dicatat' => $a->created_at?->format('d-m-Y H:i') ?? '-',
                                                     'Terakhir Diubah' => $a->updated_at?->format('d-m-Y H:i') ?? '-',
                                                 ];
@@ -117,8 +114,8 @@
                                         <div class="text-xs opacity-75">{{ $a->jadwal?->tanggal?->translatedFormat('d M Y') }}</div>
                                     </td>
                                     <td class="font-medium">{{ $a->nama_lengkap }}</td>
-                                    <td><span class="badge badge-{{ $a->status_kehadiran }}"><i class="ti {{ $ikon }}"></i> {{ $label }}</span></td>
-                                    <td class="wrap">{{ $a->keterangan ?: '-' }}</td>
+                                    <td><span class="badge badge-{{ $a->statusTampil() }}"><i class="ti {{ $ikon }}"></i> {{ $label }}</span></td>
+                                    <td class="wrap">{{ $a->keteranganTampil() }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

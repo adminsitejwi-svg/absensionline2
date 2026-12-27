@@ -24,7 +24,7 @@
         if (! $user->isAdministrator()) {
             $info[] = ['ti-calendar-event', 'Jadwal diikuti', $jumlahJadwal];
             $info[] = ['ti-clipboard-check', 'Total kehadiran', $user->absensi_count];
-            $info[] = ['ti-clock-check', 'Hadir / Terlambat', ($rekap['hadir'] ?? 0) . ' / ' . ($rekap['terlambat'] ?? 0)];
+            $info[] = ['ti-clock-check', 'On Time / Terlambat', ($rekap['hadir'] ?? 0) . ' / ' . ($rekap['terlambat'] ?? 0)];
             $info[] = ['ti-notes', 'Izin / Sakit', ($rekap['izin'] ?? 0) . ' / ' . ($rekap['sakit'] ?? 0)];
         }
     @endphp

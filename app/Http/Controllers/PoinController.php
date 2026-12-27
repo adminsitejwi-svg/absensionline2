@@ -48,7 +48,8 @@ class PoinController extends Controller
             'nama' => $nama,
             'tahun' => $tahun,
             'perBulan' => $perBulan,
-            'perJenis' => Poin::perJenis($perBulan),
+            'perJenis' => $perJenis = Poin::perJenis($perBulan),
+            'total' => Poin::gabung($perJenis),
         ];
     }
 }

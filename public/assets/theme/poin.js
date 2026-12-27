@@ -1,5 +1,5 @@
 /* Grafik Peningkatan Poin (SVG, tanpa library):
-   [data-poin-garis] total berjalan, [data-poin-kolom] poin per bulan, [data-poin-peringkat] poin tertinggi */
+   [data-poin-garis] total berjalan, [data-poin-kolom] poin per bulan (data-satuan="kali": jumlah kehadiran), [data-poin-peringkat] poin per orang, tertinggi dulu */
 (function() {
     var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     var JENIS = { daerah: 'Daerah', desa: 'Desa', kelompok: 'Kelompok' };
@@ -58,18 +58,18 @@
         var l = elemen('div', 'poin-legenda', null, el);
         daftar.forEach(function(k) {
             var s = elemen('span', '', null, l);
-            elemen('i', '', null, s).style.background = warna(k);
-            s.appendChild(document.createTextNode(JENIS[k]));
+            elemen('i', '', null, s).style.background = warna(k[0]);
+            s.appendChild(document.createTextNode(k[1]));
         });
     }
 
-    function kosong(el) { elemen('p', 'poin-kosong', 'Belum ada poin pada periode ini', el); }
+    function kosong(el) { elemen('p', 'poin-kosong', 'Belum ada data pada periode ini', el); }
 
     // ---- bidang grafik 12 bulan + garis bantu ----
     function bidang(el, maks) {
         var lebar = Math.max(280, el.clientWidth), dasar = TINGGI - BAWAH;
         var kasar = maks / 4, pangkat = Math.pow(10, Math.floor(Math.log10(kasar)));
-        var langkah = Math.max(5, [1, 2, 5, 10].map(function(n) { return n * pangkat; }).find(function(n) { return n >= kasar; }));
+        var langkah = Math.max(1, [1, 2, 5, 10].map(function(n) { return n * pangkat; }).find(function(n) { return n >= kasar; }));
         var puncak = Math.ceil(maks / langkah) * langkah, pita = (lebar - KIRI - KANAN) / 12;
         var s = svg('svg', { 'class': 'poin-svg', viewBox: '0 0 ' + lebar + ' ' + TINGGI, height: TINGGI }, el);
         var x = function(i) { return KIRI + pita * (i + .5); };
@@ -94,8 +94,9 @@
         var total = BULAN.map(function(_, i) { return seri.reduce(function(a, s) { return a + s.nilai[i]; }, 0); });
         var maks = Math.max.apply(null, total);
         if (!maks) return kosong(el);
+        var judul = el.dataset.satuan === 'kali' ? 'Total absensi' : 'Total poin';
 
-        legenda(el, seri.map(function(s) { return s.kunci; }));
+        legenda(el, seri.map(function(s) { return [s.kunci, s.nama]; }));
         var g = bidang(el, maks), w = Math.min(24, g.pita * .6);
         total.forEach(function(t, i) {
             if (!t) return;
@@ -112,7 +113,7 @@
                 }, g.svg);
             });
             if (total.indexOf(maks) === i) svg('text', { 'class': 'akhir', x: g.x(i), y: g.y(t) - 6, 'text-anchor': 'middle' }, g.svg).textContent = t.toLocaleString('id-ID');
-            pasangTip(g.sasaran(i), BULAN[i], [[t, 'Total poin']].concat(isi.map(function(s) { return [s.nilai[i], s.nama, s.kunci]; })));
+            pasangTip(g.sasaran(i), BULAN[i], [[t, judul]].concat(isi.map(function(s) { return [s.nilai[i], s.nama, s.kunci]; })));
         });
     }
 
@@ -137,7 +138,7 @@
         var kunci = Object.keys(JENIS);
         var jumlah = function(b) { return kunci.reduce(function(a, k) { return a + b.poin[k]; }, 0); };
         var maks = Math.max.apply(null, baris.map(jumlah));
-        legenda(el, kunci);
+        legenda(el, kunci.map(function(k) { return [k, JENIS[k]]; }));
         baris.forEach(function(b) {
             var r = elemen('div', 'poin-baris', null, el), isi = kunci.filter(function(k) { return b.poin[k]; });
             elemen('span', 'nama', b.nama, r);

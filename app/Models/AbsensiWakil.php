@@ -2,20 +2,25 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TampilanKehadiran;
 use App\Support\Penomoran;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Absensi Diwakilkan: akun yang login mencatatkan kehadiran orang lain (nama diketik manual).
- * Data ini ikut tampil di riwayat & rekap akun yang mewakili.
+ * Absensi Diwakilkan: akun yang login mencatatkan kehadiran akun lain. Data ini tampil di riwayat akun
+ * yang mewakili, dan kehadirannya tercatat di absensi akun yang diwakilkan (absensi_id), isinya selalu sama.
+ * Data lama dengan nama yang diketik manual tidak memiliki absensi_id.
  */
 class AbsensiWakil extends Model
 {
+    use TampilanKehadiran;
+
     protected $table = 'absensi_wakil';
 
     protected $fillable = [
         'kode_wakil',
         'jadwal_id',
+        'absensi_id',
         'diwakili_oleh',
         'nama_lengkap',
         'tanggal_absensi',
@@ -23,6 +28,13 @@ class AbsensiWakil extends Model
         'status_kehadiran',
         'keterangan',
     ];
+
+    protected static function booted(): void
+    {
+        static::updated(fn (AbsensiWakil $w) => $w->absensi_id && Absensi::whereKey($w->absensi_id)
+            ->update($w->only(['status_kehadiran', 'jam_absensi', 'keterangan'])));
+        static::deleted(fn (AbsensiWakil $w) => $w->absensi_id && Absensi::whereKey($w->absensi_id)->delete());
+    }
 
     protected function casts(): array
     {

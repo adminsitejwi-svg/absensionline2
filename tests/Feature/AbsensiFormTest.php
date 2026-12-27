@@ -89,6 +89,7 @@ class AbsensiFormTest extends TestCase
     {
         $this->actingAs($this->admin)->post(route('administrator.jadwal.store'), [
             'nama_pengajian' => 'Kajian Ahad',
+            'kategori' => 'desa',
             'tanggal' => '2026-11-20',
             'jam_mulai' => '08:00',
             'jam_selesai' => '10:00',
@@ -101,7 +102,56 @@ class AbsensiFormTest extends TestCase
         ])->assertRedirect(route('administrator.jadwal.index'));
 
         $jadwal = JadwalPengajian::where('nama_pengajian', 'Kajian Ahad')->firstOrFail();
+        $this->assertSame('desa', $jadwal->kategori);
         $this->assertTrue($jadwal->peserta()->where('user_id', $this->jamaah->id)->exists());
+        $this->assertTrue($jadwal->peserta()->where('user_id', $this->admin->id)->exists());
+    }
+
+    public function test_kategori_wajib_dan_otomatis_tampil_di_form_absensi(): void
+    {
+        $jadwal = $this->jadwal(['kategori' => 'daerah']);
+        $this->actingAs($this->admin)->get(route('administrator.jadwal.edit', $jadwal))
+            ->assertSee('<option value="daerah" selected>Daerah</option>', false);
+        $this->actingAs($this->jamaah)->get(route('user.absensi.form', $jadwal))
+            ->assertOk()
+            ->assertSee('id="kategori" class="rf-input" value="Daerah" readonly', false)
+            ->assertSee('<option value="hadir" selected>', false);
+        $this->actingAs($this->jamaah)->post(route('user.absensi.store', $jadwal), ['status' => 'hadir'])->assertSessionHas('success');
+
+        foreach ([[], ['kategori' => 'lainnya']] as $isi) {
+            $this->actingAs($this->admin)->post(route('administrator.jadwal.store'), $isi)->assertSessionHasErrors('kategori');
+        }
+    }
+
+    public function test_participant_list_contains_all_active_accounts(): void
+    {
+        $nonaktif = $this->jamaah->replicate(['kode_pengguna'])->fill(['nama' => 'Akun Nonaktif', 'no_hp' => '089999999999']);
+        $nonaktif->status = false;
+        $nonaktif->save();
+
+        $this->actingAs($this->admin)->get(route('administrator.jadwal.create'))
+            ->assertOk()
+            ->assertSee('Semua akun aktif (2)')
+            ->assertSee('name="peserta[]" value="' . $this->jamaah->id . '"', false)
+            ->assertSee('name="peserta[]" value="' . $this->admin->id . '"', false)
+            ->assertDontSee('name="peserta[]" value="' . $nonaktif->id . '"', false);
+
+        // akun administrator juga dapat dipilih satu per satu
+        $jadwal = $this->jadwal();
+        $this->actingAs($this->admin)->put(route('administrator.jadwal.update', $jadwal), [
+            'nama_pengajian' => 'Kajian Pilihan',
+            'kategori' => 'kelompok',
+            'tanggal' => '2026-11-16',
+            'jam_mulai' => '19:30',
+            'jam_selesai' => '21:00',
+            'absensi_mulai' => '19:00',
+            'batas_terlambat' => '19:30',
+            'absensi_selesai' => '21:00',
+            'lokasi' => 'Masjid',
+            'status' => 'aktif',
+            'peserta' => [$this->admin->id],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame([$this->admin->id], $jadwal->peserta()->pluck('user_id')->all());
     }
 
     public function test_jadwal_index_has_view_popup_and_rekap_button(): void
@@ -116,6 +166,7 @@ class AbsensiFormTest extends TestCase
 
         $this->actingAs($this->admin)->put(route('administrator.jadwal.update', $jadwal), [
             'nama_pengajian' => 'Kajian Rutin Baru',
+            'kategori' => 'kelompok',
             'tanggal' => '2026-11-16',
             'jam_mulai' => '19:30',
             'jam_selesai' => '21:00',
@@ -171,6 +222,30 @@ class AbsensiFormTest extends TestCase
         $this->actingAs($this->jamaah)->post(route('user.absensi.store', $jadwal), ['status' => 'hadir'])->assertRedirect();
 
         $this->assertSame('terlambat', Absensi::sole()->status_kehadiran);
+    }
+
+    public function test_hadir_tampil_dengan_keterangan_on_time_atau_terlambat(): void
+    {
+        foreach (['19:10' => 'On Time', '19:45' => 'Terlambat'] as $jam => $keterangan) {
+            Carbon::setTestNow("2026-11-16 {$jam}:00");
+            Absensi::query()->delete();
+            $jadwal = $this->jadwal();
+
+            $this->actingAs($this->jamaah)->post(route('user.absensi.store', $jadwal), ['status' => 'hadir'])
+                ->assertSessionHas('success', "Absensi berhasil dicatat: Hadir ({$keterangan}) pukul {$jam}.");
+            $this->actingAs($this->jamaah)->get(route('user.absensi.index'))->assertSee("Tercatat {$jam} · {$keterangan}");
+
+            foreach ([[$this->jamaah, route('user.absensi.riwayat')], [$this->admin, route('administrator.absensi.index')], [$this->admin, route('administrator.jadwal.show', $jadwal)]] as [$akun, $url]) {
+                $isi = $this->actingAs($akun)->get($url)->assertOk()->getContent();
+                $this->assertStringContainsString('badge badge-hadir"><i class="ti ti-circle-check"></i> Hadir</span>', $isi, $url);
+                $this->assertStringNotContainsString('badge badge-terlambat', $isi, $url);
+                $this->assertMatchesRegularExpression('~<td class="(wrap|rk-long)">' . $keterangan . '</td>~', $isi, $url);
+            }
+        }
+
+        $absensi = Absensi::sole();
+        $this->assertSame('Terlambat — ban bocor', $absensi->fill(['keterangan' => 'ban bocor'])->keteranganTampil());
+        $this->assertSame('Demam', $absensi->fill(['status_kehadiran' => 'izin', 'keterangan' => 'Demam'])->keteranganTampil());
     }
 
     public function test_izin_and_sakit_require_description(): void

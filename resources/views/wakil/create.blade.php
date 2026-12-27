@@ -3,12 +3,13 @@
 {{-- Form tambah & edit Absensi Diwakilkan (gaya halaman Register User) --}}
 @php
     $edit = isset($item);
+    $jadwalDipilih = $jadwal->firstWhere('id', old('jadwal_id', $item->jadwal_id ?? null));
     // status di form: Hadir & Terlambat sama-sama "Hadir" (terlambat dihitung otomatis)
     $statusAwal = old('status', $edit ? (in_array($item->status_kehadiran, ['hadir', 'terlambat']) ? 'hadir' : $item->status_kehadiran) : 'hadir');
 @endphp
 
 @section('title', $edit ? 'Edit Absensi Diwakilkan' : 'Tambah Absensi Diwakilkan')
-@section('subtitle', $edit ? 'Ubah data ' . $item->kode_wakil . ' — kode wakil dan jadwal tidak dapat diubah' : 'Catat kehadiran orang lain — kode wakil dibuat otomatis')
+@section('subtitle', $edit ? 'Ubah data ' . $item->kode_wakil . ' — kode wakil dan jadwal tidak dapat diubah' : 'Catat kehadiran akun lain yang belum absen')
 @section('icon', $edit ? 'ti-edit' : 'ti-users-plus')
 @section('error-di-form', '1')
 
@@ -48,31 +49,57 @@
                     @else
                     <div class="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
                         <i class="ti ti-id-badge-2 text-lg leading-5"></i>
-                        <div>Kode wakil dibuat otomatis, contoh <b>WK-NA-001</b> (WK - singkatan nama yang diwakili - nomor urut). Data masuk ke riwayat & rekap absensi akun Anda sebagai yang mewakili.</div>
+                        <div>Kode wakil dibuat otomatis, contoh <b>WK-NA-001</b> (WK - singkatan nama yang diwakili - nomor urut). Kehadiran tercatat di riwayat absensi akun yang diwakili dengan keterangan <b>Diwakilkan oleh {{ auth()->user()->nama }}</b>.</div>
                     </div>
                     @endif
 
                     <div class="rf-group">
+                        <label class="rf-label" for="kategori"><i class="ti ti-category"></i> Kategori Kegiatan</label>
+                        <select id="kategori" class="rf-input" required @disabled($edit)>
+                            <option value="">— Pilih kategori kegiatan —</option>
+                            @foreach (\App\Models\JadwalPengajian::KATEGORI as $nilai => $label)
+                                <option value="{{ $nilai }}" @selected($jadwalDipilih?->kategori === $nilai)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="rf-group">
                         <label class="rf-label" for="jadwal_id"><i class="ti ti-calendar-event"></i> Jadwal Pengajian</label>
+                        {{-- saat tambah, pilihan disaring sesuai kategori oleh skrip di bawah --}}
                         <select id="jadwal_id" name="jadwal_id" class="rf-input" required @disabled($edit)>
                             @unless ($edit)
                                 <option value="">— Pilih jadwal pengajian —</option>
                             @endunless
                             @foreach ($jadwal as $j)
-                                <option value="{{ $j->id }}" @selected(old('jadwal_id', $item->jadwal_id ?? null) == $j->id)>
+                                <option value="{{ $j->id }}" data-kategori="{{ $j->kategori }}" @selected($jadwalDipilih?->id === $j->id)>
                                     {{ $j->nama_pengajian }} — {{ $j->tanggal->translatedFormat('d M Y') }} ({{ $j->jam('absensi_mulai') }}-{{ $j->jam('absensi_selesai') }})
                                 </option>
                             @endforeach
                         </select>
-                        @if ($jadwal->isEmpty() && ! $edit)
-                            <p class="mt-1 text-sm opacity-80">Belum ada jadwal aktif yang waktu absensinya masih terbuka.</p>
+                        @unless ($edit)
+                            <p id="infoJadwal" class="mt-1 text-sm opacity-80" @if ($jadwal->isNotEmpty()) hidden @endif>Belum ada jadwal aktif yang waktu absensinya masih terbuka.</p>
+                        @endunless
+                    </div>
+
+                    <div class="rf-group">
+                        <label class="rf-label" for="{{ $edit ? 'nama_lengkap' : 'user_id' }}"><i class="ti ti-user" style="color:#0ea5e9"></i> Nama Lengkap (yang diwakili)</label>
+                        @if ($edit)
+                            <input type="text" id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap', $item->nama_lengkap) }}" required minlength="3" maxlength="150"
+                                class="rf-input" autocomplete="off" @readonly($item->absensi_id)>
+                        @else
+                            <select id="user_id" name="user_id" class="rf-input" required>
+                                <option value="">— Pilih nama lengkap —</option>
+                            </select>
+                            <p id="infoAkun" class="mt-1 text-sm opacity-80">Pilih jadwal terlebih dahulu. Hanya akun yang belum absen yang ditampilkan.</p>
                         @endif
                     </div>
 
                     <div class="rf-group">
-                        <label class="rf-label" for="nama_lengkap"><i class="ti ti-user" style="color:#0ea5e9"></i> Nama Lengkap (yang diwakili)</label>
-                        <input type="text" id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap', $item->nama_lengkap ?? '') }}" required minlength="3" maxlength="150"
-                            class="rf-input" placeholder="Ketik nama lengkap orang yang diwakili" autocomplete="off">
+                        <label class="rf-label" for="jamKehadiran"><i class="ti ti-clock"></i> Jam Kehadiran</label>
+                        {{-- hanya tampilan; jam yang disimpan selalu jam server saat form dikirim --}}
+                        <input type="text" id="jamKehadiran" class="rf-input" value="-" readonly
+                            data-detik="{{ now()->secondsSinceMidnight() }}" data-tersimpan="{{ $edit ? $item->jam_absensi?->format('H:i:s') : '' }}">
+                        <p class="mt-1 text-sm opacity-80">Terisi otomatis saat disimpan. Izin dan Sakit tidak memiliki jam kehadiran.</p>
                     </div>
 
                     <div class="rf-group">
@@ -111,21 +138,72 @@
             const keterangan = document.getElementById('keterangan');
             const wajibKet = document.getElementById('wajibKet');
 
+            const jam = document.getElementById('jamKehadiran');
+            let dialihkan = false; // Hadir diganti Izin karena absensi belum dibuka
+
+            // jam berjalan mengikuti jam server, seperti Form Absensi; data yang sudah Hadir memakai jam tersimpan
+            const detikAwal = Number(jam.dataset.detik), mulai = performance.now();
+            function tampilkanJam() {
+                if (status.value !== 'hadir') { jam.value = '-'; return; }
+                if (jam.dataset.tersimpan) { jam.value = jam.dataset.tersimpan; return; }
+                const detik = Math.floor(detikAwal + (performance.now() - mulai) / 1000) % 86400;
+                jam.value = [detik / 3600, detik / 60 % 60, detik % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
+            }
+
             // Hadir hanya bila waktu absensi dibuka; keterangan wajib untuk Izin / Sakit
             function aturStatus() {
                 const dibuka = !jadwal.value || buka[jadwal.value];
                 status.querySelector('option[value="hadir"]').disabled = !dibuka;
-                if (!dibuka && status.value === 'hadir') status.value = 'izin';
+                if (!dibuka && status.value === 'hadir') { status.value = 'izin'; dialihkan = true; }
+                else if (dibuka && dialihkan) { status.value = 'hadir'; dialihkan = false; }
                 infoHadir.classList.toggle('hidden', dibuka);
 
                 const wajib = status.value !== 'hadir';
                 keterangan.required = wajib;
                 wajibKet.classList.toggle('hidden', !wajib);
+                tampilkanJam();
             }
 
+            @unless ($edit)
+            const akun = @json($akun);
+            const kategori = document.getElementById('kategori');
+            const nama = document.getElementById('user_id');
+            const infoJadwal = document.getElementById('infoJadwal'), infoAkun = document.getElementById('infoAkun');
+            const semuaJadwal = [...jadwal.querySelectorAll('option[data-kategori]')];
+
+            // Nama Lengkap: akun yang belum absen pada jadwal terpilih
+            function isiAkun(terpilih) {
+                const daftar = akun[jadwal.value] || [];
+                nama.length = 1;
+                daftar.forEach((a) => nama.add(new Option(a.nama + ' (' + a.kode_pengguna + ')', a.id)));
+                nama.value = daftar.some((a) => String(a.id) === terpilih) ? terpilih : '';
+                infoAkun.textContent = !jadwal.value ? 'Pilih jadwal terlebih dahulu. Hanya akun yang belum absen yang ditampilkan.'
+                    : daftar.length ? daftar.length + ' akun belum absen pada jadwal ini.'
+                    : 'Semua akun pada jadwal ini sudah tercatat absen.';
+            }
+
+            // Kategori menyaring jadwal; bila hanya ada satu jadwal, langsung terpilih
+            function saringJadwal(terpilih) {
+                const cocok = semuaJadwal.filter((o) => o.dataset.kategori === kategori.value);
+                jadwal.length = 1;
+                cocok.forEach((o) => jadwal.add(o));
+                jadwal.value = cocok.some((o) => o.value === terpilih) ? terpilih : (cocok.length === 1 ? cocok[0].value : '');
+                if (semuaJadwal.length) {
+                    infoJadwal.hidden = cocok.length > 0;
+                    infoJadwal.textContent = kategori.value ? 'Tidak ada jadwal aktif untuk kategori ini.' : 'Pilih kategori kegiatan terlebih dahulu.';
+                }
+            }
+
+            kategori.addEventListener('change', () => { saringJadwal(''); isiAkun(''); aturStatus(); });
+            jadwal.addEventListener('change', () => isiAkun(nama.value));
+            saringJadwal(jadwal.value);
+            isiAkun(@json((string) old('user_id')));
+            @endunless
+
             jadwal.addEventListener('change', aturStatus);
-            status.addEventListener('change', aturStatus);
+            status.addEventListener('change', () => { dialihkan = false; aturStatus(); });
             aturStatus();
+            setInterval(tampilkanJam, 1000);
         })();
     </script>
 @endpush

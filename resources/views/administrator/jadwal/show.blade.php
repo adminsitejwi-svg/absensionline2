@@ -13,17 +13,18 @@
 @php
     $sudahLewat = now()->gt($jadwal->waktu('absensi_selesai'));
     $labelBelum = $sudahLewat ? 'Tidak Hadir' : 'Belum Absen';
-    $labelStatus = ['hadir' => 'Hadir', 'terlambat' => 'Terlambat', 'izin' => 'Izin', 'sakit' => 'Sakit', 'belum' => $labelBelum];
+    $labelStatus = ['hadir' => 'Hadir (On Time)', 'terlambat' => 'Hadir (Terlambat)', 'izin' => 'Izin', 'sakit' => 'Sakit', 'belum' => $labelBelum];
     $ikonStatus = ['hadir' => 'ti-circle-check', 'terlambat' => 'ti-clock-exclamation', 'izin' => 'ti-mail', 'sakit' => 'ti-first-aid-kit', 'belum' => $sudahLewat ? 'ti-circle-x' : 'ti-hourglass'];
     $tanggalJadwal = $jadwal->tanggal->translatedFormat('l, d F Y');
 
-    // jumlah orang per status: akun (absensi) + absensi diwakilkan
+    // jumlah orang per status: absen sendiri + diwakilkan. Akun yang diwakilkan juga ada di absensi, jadi dihitung sekali.
     $jumlah = fn (string $s) => [
-        'akun' => $peserta->filter(fn ($p) => $p->absensiJadwal?->status_kehadiran === $s)->count(),
+        'akun' => $peserta->filter(fn ($p) => $p->absensiJadwal?->status_kehadiran === $s)->count()
+            - $wakil->where('status_kehadiran', $s)->whereNotNull('absensi_id')->count(),
         'wakil' => $wakil->where('status_kehadiran', $s)->count(),
     ];
     $kartu = [];
-    foreach (['hadir' => 'green', 'terlambat' => 'amber', 'izin' => 'blue', 'sakit' => 'purple'] as $s => $warna) {
+    foreach (['hadir' => 'green', 'terlambat' => 'blue', 'izin' => 'amber', 'sakit' => 'red'] as $s => $warna) {
         $j = $jumlah($s);
         $kartu[] = [
             'label' => $labelStatus[$s], 'ikon' => $ikonStatus[$s], 'warna' => $warna,
@@ -93,15 +94,13 @@
         .rk-panel[hidden] { display: none !important; }
 
         .rfo-page .badge-hadir { color: #16a34a !important; background: #e6f8ee !important; }
-        .rfo-page .badge-terlambat { color: #d97706 !important; background: #fff4e0 !important; }
-        .rfo-page .badge-izin { color: #2563eb !important; background: #e8f0fe !important; }
-        .rfo-page .badge-sakit { color: #7c3aed !important; background: #f1ebff !important; }
+        .rfo-page .badge-izin { color: #854d0e !important; background: #fef08a !important; }
+        .rfo-page .badge-sakit { color: #dc2626 !important; background: #fee2e2 !important; }
         .rfo-page .badge-belum { color: #64748b !important; background: #f1f5f9 !important; }
         .rfo-page .badge-alpa { color: #dc2626 !important; background: #feecec !important; }
         html.dark .rfo-page .badge-hadir { color: #86efac !important; background: rgba(34, 197, 94, .16) !important; }
-        html.dark .rfo-page .badge-terlambat { color: #fcd34d !important; background: rgba(245, 158, 11, .16) !important; }
-        html.dark .rfo-page .badge-izin { color: #bfdbfe !important; background: rgba(59, 130, 246, .2) !important; }
-        html.dark .rfo-page .badge-sakit { color: #ddd6fe !important; background: rgba(139, 92, 246, .2) !important; }
+        html.dark .rfo-page .badge-izin { color: #fde047 !important; background: rgba(234, 179, 8, .2) !important; }
+        html.dark .rfo-page .badge-sakit { color: #fca5a5 !important; background: rgba(239, 68, 68, .24) !important; }
         html.dark .rfo-page .badge-belum { color: #cbd5e1 !important; background: rgba(148, 163, 184, .16) !important; }
         html.dark .rfo-page .badge-alpa { color: #fca5a5 !important; background: rgba(239, 68, 68, .16) !important; }
 
@@ -136,6 +135,7 @@
                         <h1 class="rfo-title">{{ $jadwal->nama_pengajian }} · {{ $jadwal->tanggal->translatedFormat('d M Y') }}</h1>
                         <div class="ho-sub">
                             <span class="ho-pic">{{ $jadwal->lokasi }}</span>
+                            · {{ $jadwal->labelKategori() }}
                             · Kajian {{ $jadwal->jam('jam_mulai') }}–{{ $jadwal->jam('jam_selesai') }}
                             · Absensi {{ $jadwal->jam('absensi_mulai') }}–{{ $jadwal->jam('absensi_selesai') }} (terlambat &gt; {{ $jadwal->jam('batas_terlambat') }})
                         </div>
@@ -187,6 +187,7 @@
                         <div id="lengthArea"></div>
                         <select id="filterStatus" class="filter-select" title="Filter Status">
                             <option value="">Semua Status</option>
+                            <option value="hadir,terlambat">Hadir</option>
                             @foreach ($labelStatus as $k => $v)
                                 <option value="{{ $k }}">{{ $v }}</option>
                             @endforeach
@@ -197,6 +198,7 @@
                             @if ($peserta->contains(fn ($p) => $p->absensiJadwal?->metode_absensi === 'face_recognition'))
                                 <option value="face_recognition">Face ID</option>
                             @endif
+                            <option value="diwakilkan">Diwakilkan</option>
                             <option value="manual">Manual</option>
                         </select>
                     </div>
@@ -243,9 +245,10 @@
                                             'lokasi' => $jadwal->lokasi,
                                             'jam' => $a?->jam_absensi?->format('H:i:s') ?? '-',
                                             'status' => $a?->status_kehadiran,
-                                            'status_label' => $labelStatus[$status] ?? ucfirst($status),
+                                            'status_label' => $a ? $a->labelStatus() : $labelBelum,
                                             'metode' => $a ? $a->labelMetode() : '-',
                                             'keterangan' => $a?->keterangan ?? '',
+                                            'keterangan_tampil' => $a?->keteranganTampil() ?? '-',
                                             'url_simpan' => route('administrator.absensi.store', $jadwal),
                                             'url_hapus' => $a ? route('administrator.absensi.destroy', $a) : null,
                                         ];
@@ -265,9 +268,9 @@
                                         <td class="font-medium">{{ $p->nama }}</td>
                                         <td>{{ $data['no_hp'] }}</td>
                                         <td data-order="{{ $a?->jam_absensi?->format('Y-m-d H:i:s') }}">{{ $data['jam'] }}</td>
-                                        <td><span class="badge badge-{{ $status === 'belum' && $sudahLewat ? 'alpa' : $status }}"><i class="ti {{ $ikonStatus[$status] ?? 'ti-point' }}"></i> {{ $data['status_label'] }}</span></td>
+                                        <td><span class="badge badge-{{ $a ? $a->statusTampil() : ($sudahLewat ? 'alpa' : 'belum') }}"><i class="ti {{ $ikonStatus[$a ? $a->statusTampil() : 'belum'] ?? 'ti-point' }}"></i> {{ $data['status_label'] }}</span></td>
                                         <td><span class="rk-chip {{ $a?->metode_absensi === 'face_recognition' ? 'is-face' : '' }} {{ $a ? '' : 'is-kosong' }}">{{ $data['metode'] }}</span></td>
-                                        <td class="rk-long">{{ $a?->keterangan ?: '-' }}</td>
+                                        <td class="rk-long">{{ $a?->keteranganTampil() ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -303,10 +306,12 @@
                                             'tanggal' => $tanggalJadwal,
                                             'lokasi' => $jadwal->lokasi,
                                             'nama_lengkap' => $w->nama_lengkap,
+                                            'dari_akun' => (bool) $w->absensi_id,
                                             'jam' => $w->jam_absensi?->format('H:i:s') ?? '-',
                                             'status' => $w->status_kehadiran,
-                                            'status_label' => $labelStatus[$w->status_kehadiran] ?? ucfirst($w->status_kehadiran),
+                                            'status_label' => $w->labelStatus(),
                                             'keterangan' => $w->keterangan ?? '',
+                                            'keterangan_tampil' => $w->keteranganTampil(),
                                             'oleh' => $w->wakil?->nama ?? '-',
                                             'oleh_kode' => $w->wakil?->kode_pengguna ?? '-',
                                             'url_simpan' => route('administrator.absensi.wakil.update', $w),
@@ -326,8 +331,8 @@
                                         <td data-order="{{ $w->created_at?->format('Y-m-d H:i:s') }}">{{ $data['dicatat'] }}</td>
                                         <td class="font-medium">{{ $w->nama_lengkap }}</td>
                                         <td>{{ $data['jam'] }}</td>
-                                        <td><span class="badge badge-{{ $w->status_kehadiran }}"><i class="ti {{ $ikonStatus[$w->status_kehadiran] ?? 'ti-point' }}"></i> {{ $data['status_label'] }}</span></td>
-                                        <td class="rk-long">{{ $w->keterangan ?: '-' }}</td>
+                                        <td><span class="badge badge-{{ $w->statusTampil() }}"><i class="ti {{ $ikonStatus[$w->statusTampil()] ?? 'ti-point' }}"></i> {{ $data['status_label'] }}</span></td>
+                                        <td class="rk-long">{{ $w->keteranganTampil() }}</td>
                                         <td>
                                             <span class="font-medium">{{ $data['oleh'] }}</span>
                                             <div class="rk-sub">{{ $data['oleh_kode'] }}</div>
@@ -451,7 +456,7 @@
                 ['Kode Username', d.kode], ['Nama Username', d.nama], ['No. Telepon', d.no_hp],
                 ['Jadwal Pengajian', d.jadwal], ['Tanggal', d.tanggal], ['Lokasi', d.lokasi],
                 ['Jam Absensi', d.jam], ['Status', d.status_label], ['Metode', d.metode],
-                ['Keterangan', d.keterangan, true],
+                ['Keterangan', d.keterangan_tampil, true],
             ]);
         }
 
@@ -460,7 +465,7 @@
                 ['Kode Wakil', d.kode_wakil], ['Tanggal & Jam Diwakilkan', d.dicatat], ['Diwakilkan Oleh', d.oleh + ' (' + d.oleh_kode + ')'],
                 ['Jadwal Pengajian', d.jadwal], ['Tanggal', d.tanggal], ['Lokasi', d.lokasi],
                 ['Nama Lengkap', d.nama_lengkap], ['Status Kehadiran', d.status_label], ['Jam Absen', d.jam],
-                ['Keterangan', d.keterangan, true],
+                ['Keterangan', d.keterangan_tampil, true],
             ]);
         }
 
@@ -482,6 +487,7 @@
             const f = document.getElementById('formWakil');
             f.action = d.url_simpan;
             f.elements.nama_lengkap.value = d.nama_lengkap;
+            f.elements.nama_lengkap.readOnly = d.dari_akun; // nama mengikuti akun
             f.elements.status_kehadiran.value = d.status;
             f.elements.keterangan.value = d.keterangan || '';
             document.getElementById('wakilKode').value = d.kode_wakil;
@@ -558,7 +564,7 @@
                 if (!['tabelAkun', 'tabelWakil'].includes(settings.nTable.id)) return true;
                 const tr = settings.aoData[dataIndex].nTr.dataset;
                 const status = $('#filterStatus').val(), metode = $('#filterMetode').val();
-                return (!status || tr.status === status) && (!metode || tr.metode === metode);
+                return (!status || status.split(',').includes(tr.status)) && (!metode || tr.metode === metode);
             });
 
             const URUTAN = { akun: [[3, 'asc']], wakil: [[3, 'desc']] };

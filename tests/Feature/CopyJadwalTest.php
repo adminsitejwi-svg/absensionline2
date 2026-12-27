@@ -46,6 +46,11 @@ class CopyJadwalTest extends TestCase
         $this->assertSame($harapan, $this->jadwal(['keterangan' => '- ' . implode("\r\n \r\n- ", $isi)])->teksAgenda());
     }
 
+    public function test_judul_agenda_mengikuti_kategori(): void
+    {
+        $this->assertStringStartsWith('📅 *AGENDA MUDA-MUDI DESA* 📅', $this->jadwal(['kategori' => 'desa'])->teksAgenda());
+    }
+
     public function test_baris_lanjutan_dan_keterangan_kosong(): void
     {
         $teks = $this->jadwal(['keterangan' => "- Al Qur'an\r\n          Surat Az Zukhruf\r\n \r\n- K. Jannah\r\n    Halaman : 44"])->teksAgenda();

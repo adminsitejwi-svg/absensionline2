@@ -17,8 +17,14 @@ class JadwalPengajian extends Model
 
     public const STATUS = ['draft', 'aktif', 'selesai', 'batal'];
 
+    /** kategori kegiatan; menentukan jenis poin kehadiran (lihat App\Support\Poin) */
+    public const KATEGORI = ['desa' => 'Desa', 'daerah' => 'Daerah', 'kelompok' => 'Kelompok'];
+
+    protected $attributes = ['kategori' => 'kelompok'];
+
     protected $fillable = [
         'nama_pengajian',
+        'kategori',
         'tanggal',
         'jam_mulai',
         'jam_selesai',
@@ -56,6 +62,11 @@ class JadwalPengajian extends Model
     public function administrator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function labelKategori(): string
+    {
+        return self::KATEGORI[$this->kategori] ?? ucfirst((string) $this->kategori);
     }
 
     /**
@@ -117,7 +128,7 @@ class JadwalPengajian extends Model
         $tebal = fn (string $teks): string => '*' . trim(preg_replace('/\h/u', ' ', str_replace('*', '', $teks))) . '*';
 
         $baris = [
-            '📅 *AGENDA MUDA-MUDI KELOMPOK* 📅',
+            '📅 *AGENDA MUDA-MUDI ' . mb_strtoupper($this->labelKategori()) . '* 📅',
             '',
             $tebal($this->nama_pengajian),
             '',

@@ -49,7 +49,7 @@
                     <div class="flex items-center gap-3 flex-wrap">
                         <div class="rfo-search">
                             <i class="ti ti-search"></i>
-                            <input type="text" id="customSearch" placeholder="Cari nama / lokasi..." />
+                            <input type="text" id="customSearch" placeholder="Cari nama / kategori / lokasi..." />
                         </div>
                         <button type="button" class="rfo-ghost-btn" id="btnReset"><i class="ti ti-refresh"></i> Reset</button>
                     </div>
@@ -74,6 +74,7 @@
                                 @php
                                     $data = [
                                         'nama' => $item->nama_pengajian,
+                                        'kategori' => $item->labelKategori(),
                                         'tanggal' => $item->tanggal->translatedFormat('l, d M Y'),
                                         'lokasi' => $item->lokasi,
                                         'kajian' => $item->jam('jam_mulai') . ' - ' . $item->jam('jam_selesai'),
@@ -104,7 +105,7 @@
                                     </td>
                                     <td class="wrap">
                                         <span class="font-semibold">{{ $item->nama_pengajian }}</span>
-                                        <div class="jd-sub">{{ $item->lokasi }}</div>
+                                        <div class="jd-sub">{{ $item->labelKategori() }} · {{ $item->lokasi }}</div>
                                     </td>
                                     <td data-order="{{ $item->tanggal->format('Y-m-d') }} {{ $item->jam('jam_mulai') }}">{{ $item->tanggal->translatedFormat('l, d M Y') }}</td>
                                     <td>{{ $item->jam('jam_mulai') }} - {{ $item->jam('jam_selesai') }}</td>
@@ -162,7 +163,7 @@
         // View: hanya menampilkan data jadwal pengajian (rekap ada di tombol Rekap)
         function lihatJadwal(d) {
             const isi = [
-                ['Nama Pengajian', d.nama], ['Tanggal', d.tanggal], ['Lokasi', d.lokasi],
+                ['Nama Pengajian', d.nama], ['Kategori Kegiatan', d.kategori], ['Tanggal', d.tanggal], ['Lokasi', d.lokasi],
                 ['Waktu Kajian', d.kajian], ['Absensi Dibuka', d.absensi_mulai], ['Batas Terlambat', d.batas_terlambat],
                 ['Absensi Ditutup', d.absensi_selesai], ['Status', d.status], ['Jumlah Peserta', d.peserta],
                 ['Hadir', d.hadir], ['Dibuat Oleh', d.dibuat_oleh],

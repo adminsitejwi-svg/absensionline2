@@ -94,8 +94,6 @@ Route::middleware(['peran:administrator', 'role:administrator', 'akses'])
 
         // Data Peningkatan Poin semua jamaah, dan poin milik administrator sendiri
         Route::get('/poin', [AdminPoinController::class, 'index'])->name('poin.index');
-        Route::get('/poin/isi', [AdminPoinController::class, 'isi'])->name('poin.isi');
-        Route::post('/poin/isi', [AdminPoinController::class, 'simpan'])->name('poin.simpan');
         Route::get('/poin/{user}', [AdminPoinController::class, 'show'])->whereNumber('user')->name('poin.show');
         Route::get('/poin-saya', [PoinController::class, 'index'])->name('poin-saya.index');
         Route::post('/poin-saya/dilihat', [PoinController::class, 'dilihat'])->name('poin-saya.dilihat');

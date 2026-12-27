@@ -8,13 +8,13 @@
         <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-semibold">{{ $item->nama_pengajian }}</h3>
             @if ($absen)
-                @include('partials.badge', ['status' => $absen->status_kehadiran])
+                @include('partials.badge', ['status' => $absen->statusTampil()])
             @else
                 @include('partials.badge', ['status' => $jendela])
             @endif
         </div>
         <p class="mt-1 text-sm text-slate-600">
-            {{ $item->tanggal->isToday() ? 'Hari ini' : $item->tanggal->translatedFormat('l, d F Y') }}
+            {{ $item->labelKategori() }} · {{ $item->tanggal->isToday() ? 'Hari ini' : $item->tanggal->translatedFormat('l, d F Y') }}
             · Kajian {{ $item->jam('jam_mulai') }} - {{ $item->jam('jam_selesai') }} · {{ $item->lokasi }}
         </p>
         <p class="mt-1 text-xs text-slate-500">
@@ -24,7 +24,7 @@
 
     <div class="shrink-0">
         @if ($absen)
-            <p class="text-sm text-emerald-700">Tercatat {{ $absen->jam_absensi?->format('H:i') ?? ucfirst($absen->status_kehadiran) }}</p>
+            <p class="text-sm text-emerald-700">Tercatat {{ $absen->jam_absensi?->format('H:i') ?? $absen->labelStatus() }}{{ $absen->ketepatan() ? ' · ' . $absen->ketepatan() : '' }}</p>
         @elseif ($bisaAbsen)
             <a href="{{ route(($rute ?? 'user.absensi.') . 'form', $item) }}"
                 class="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Absensi Sekarang</a>

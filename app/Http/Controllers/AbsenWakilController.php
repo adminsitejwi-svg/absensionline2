@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Absensi;
 use App\Models\AbsensiWakil;
 use App\Models\JadwalPengajian;
 use App\Models\User;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Absensi Diwakilkan (admin & jamaah): pengguna yang login mencatatkan kehadiran orang lain
- * (Hadir / Izin / Sakit). Nama Lengkap diketik manual.
- * Setiap data mendapat kode wakil otomatis (WK-<singkatan>-001) dan masuk ke
- * riwayat & rekap AKUN YANG MEWAKILI (tabel absensi_wakil).
+ * Absensi Diwakilkan (admin & jamaah): pengguna yang login mencatatkan kehadiran akun lain
+ * (Hadir / Izin / Sakit) yang belum absen pada jadwal tersebut.
+ * Setiap data mendapat kode wakil otomatis (WK-<singkatan>-001), tampil di riwayat akun yang mewakili
+ * (tabel absensi_wakil), dan tercatat sebagai absensi akun yang diwakilkan (tabel absensi).
  */
 class AbsenWakilController extends Controller
 {
@@ -52,6 +54,9 @@ class AbsenWakilController extends Controller
             'jadwal' => $jadwal,
             // jadwal mana yang absensinya sedang dibuka (Hadir hanya boleh saat dibuka)
             'buka' => $jadwal->mapWithKeys(fn (JadwalPengajian $j) => [$j->id => $j->absensiDibuka()]),
+            'akun' => $jadwal->mapWithKeys(fn (JadwalPengajian $j) => [
+                $j->id => $this->akunBelumAbsen($j, $user)->map->only(['id', 'nama', 'kode_pengguna'])->values(),
+            ]),
             'rute' => self::rute($user),
         ]);
     }
@@ -60,17 +65,14 @@ class AbsenWakilController extends Controller
     {
         $user = $request->user();
 
-        $request->merge(['nama_lengkap' => preg_replace('/\s+/', ' ', trim((string) $request->input('nama_lengkap')))]);
-
         $data = $request->validate([
             'jadwal_id' => ['required', 'integer', Rule::exists('jadwal_pengajian', 'id')],
-            'nama_lengkap' => ['required', 'string', 'min:3', 'max:150'],
+            'user_id' => ['required', 'integer'],
             'status' => ['required', Rule::in(['hadir', 'izin', 'sakit'])],
             'keterangan' => ['nullable', 'required_unless:status,hadir', 'string', 'max:500'],
         ], [
             'jadwal_id.required' => 'Pilih jadwal pengajian.',
-            'nama_lengkap.required' => 'Nama lengkap orang yang diwakili wajib diisi.',
-            'nama_lengkap.min' => 'Nama lengkap minimal 3 huruf.',
+            'user_id.required' => 'Pilih nama lengkap yang diwakili.',
             'status.required' => 'Pilih status kehadiran.',
             'keterangan.required_unless' => 'Keterangan wajib diisi untuk Izin / Sakit.',
         ]);
@@ -86,30 +88,54 @@ class AbsenWakilController extends Controller
             throw ValidationException::withMessages(['status' => 'Status Hadir hanya bisa dicatat saat waktu absensi dibuka.']);
         }
 
-        $this->cekNamaGanda($jadwal->id, $data['nama_lengkap']);
+        $diwakili = $this->akunBelumAbsen($jadwal, $user)->firstWhere('id', (int) $data['user_id']);
+        $tidakTersedia = fn () => ValidationException::withMessages(['user_id' => 'Akun ini sudah tercatat absen atau bukan peserta jadwal tersebut.']);
+        if (! $diwakili) {
+            throw $tidakTersedia();
+        }
 
         $sekarang = now();
-        $status = $data['status'] === 'hadir' ? $jadwal->tentukanStatusKehadiran($sekarang) : $data['status'];
+        $hadir = $data['status'] === 'hadir';
 
-        $wakil = AbsensiWakil::create([
-            'kode_wakil' => AbsensiWakil::buatKode($data['nama_lengkap']),
-            'jadwal_id' => $jadwal->id,
-            'diwakili_oleh' => $user->id,
-            'nama_lengkap' => $data['nama_lengkap'],
-            'tanggal_absensi' => $jadwal->tanggal,
-            'jam_absensi' => $data['status'] === 'hadir' ? $sekarang : null,
-            'status_kehadiran' => $status,
-            'keterangan' => isset($data['keterangan']) ? trim($data['keterangan']) : null,
-        ]);
+        $wakil = DB::transaction(function () use ($data, $jadwal, $user, $diwakili, $sekarang, $hadir, $tidakTersedia) {
+            $isi = [
+                'tanggal_absensi' => $jadwal->tanggal,
+                'jam_absensi' => $hadir ? $sekarang : null,
+                'status_kehadiran' => $hadir ? $jadwal->tentukanStatusKehadiran($sekarang) : $data['status'],
+                'keterangan' => trim((string) ($data['keterangan'] ?? '')) ?: null,
+            ];
 
-        ActivityLogger::tambah('absensi', $wakil, "Absensi diwakilkan {$wakil->kode_wakil}: {$wakil->nama_lengkap} dicatat {$status} pada \"{$jadwal->nama_pengajian}\".");
+            // sama seperti absen sendiri: administrator otomatis tercatat sebagai peserta
+            if ($diwakili->isAdministrator()) {
+                $jadwal->pesertaUsers()->syncWithoutDetaching([$diwakili->id]);
+            }
+
+            $absensi = Absensi::createOrFirst(
+                ['user_id' => $diwakili->id, 'jadwal_id' => $jadwal->id],
+                $isi + ['metode_absensi' => 'diwakilkan'],
+            );
+            // akun tersebut absen sendiri pada saat yang bersamaan
+            if (! $absensi->wasRecentlyCreated) {
+                throw $tidakTersedia();
+            }
+
+            return AbsensiWakil::create($isi + [
+                'kode_wakil' => AbsensiWakil::buatKode($diwakili->nama),
+                'jadwal_id' => $jadwal->id,
+                'absensi_id' => $absensi->id,
+                'diwakili_oleh' => $user->id,
+                'nama_lengkap' => $diwakili->nama,
+            ]);
+        });
+
+        ActivityLogger::tambah('absensi', $wakil, "Absensi diwakilkan {$wakil->kode_wakil}: {$wakil->nama_lengkap} dicatat {$wakil->labelLengkap()} pada \"{$jadwal->nama_pengajian}\".");
 
         return redirect()->route(self::rute($user) . 'index')
-            ->with('success', "Absensi {$wakil->nama_lengkap} ({$status}) berhasil dicatat dengan kode {$wakil->kode_wakil}.");
+            ->with('success', "Absensi {$wakil->nama_lengkap} berhasil dicatat {$wakil->labelLengkap()} dengan kode {$wakil->kode_wakil}.");
     }
 
     /**
-     * Form edit: jadwal tetap, nama / status / keterangan bisa diubah. Kode wakil tidak berubah.
+     * Form edit: jadwal & akun tetap, status / keterangan bisa diubah (nama hanya untuk data lama yang diketik manual). Kode wakil tidak berubah.
      */
     public function edit(Request $request, AbsensiWakil $wakil)
     {
@@ -128,6 +154,9 @@ class AbsenWakilController extends Controller
     public function update(Request $request, AbsensiWakil $wakil)
     {
         $this->pastikanMilik($request, $wakil);
+        if ($wakil->absensi_id) {
+            $request->merge(['nama_lengkap' => $wakil->nama_lengkap]);
+        }
         $data = $this->validasi($request);
         $jadwal = $wakil->jadwal;
 
@@ -214,6 +243,23 @@ class AbsenWakilController extends Controller
         if ($sudahAda) {
             throw ValidationException::withMessages(['nama_lengkap' => 'Nama ini sudah dicatat (diwakilkan) pada jadwal tersebut.']);
         }
+    }
+
+    /**
+     * Akun aktif yang boleh absen pada jadwal ini (peserta & administrator) dan belum tercatat, selain akun yang mewakili.
+     */
+    private function akunBelumAbsen(JadwalPengajian $jadwal, User $kecuali): Collection
+    {
+        $namaDicatat = AbsensiWakil::where('jadwal_id', $jadwal->id)->pluck('nama_lengkap')->map(fn ($n) => mb_strtolower($n));
+
+        return User::where('status', true)
+            ->whereKeyNot($kecuali->id)
+            ->where(fn ($q) => $q->where('role', 'administrator')->orWhereIn('id', $jadwal->peserta()->select('user_id')))
+            ->whereNotIn('id', $jadwal->absensi()->select('user_id'))
+            ->orderBy('nama')
+            ->get()
+            ->reject(fn (User $u) => $namaDicatat->contains(mb_strtolower($u->nama)))
+            ->values();
     }
 
     /**
