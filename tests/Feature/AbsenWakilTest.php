@@ -64,6 +64,28 @@ class AbsenWakilTest extends TestCase
             'nama_lengkap' => $nama, 'tanggal_absensi' => '2026-11-16', 'jam_absensi' => now(), 'status_kehadiran' => 'hadir']);
     }
 
+    public function test_data_lama_dihubungkan_ke_akun_dengan_nama_yang_sama(): void
+    {
+        $faza = $this->akun('Faza');
+        $sudahAbsen = $this->akun('Siti');
+        Absensi::create(['user_id' => $sudahAbsen->id, 'jadwal_id' => $this->jadwal->id, 'tanggal_absensi' => '2026-11-16', 'status_kehadiran' => 'izin', 'metode_absensi' => 'form']);
+        $cocok = $this->wakilLama(' faza');
+        $lewati = [$this->wakilLama('Siti'), $this->wakilLama('Tanpa Akun')];
+
+        $migrasi = require database_path('migrations/2026_12_27_000004_hubungkan_wakil_lama_ke_akun.php');
+        $migrasi->up();
+        $migrasi->up(); // aman dijalankan ulang
+
+        $absensi = Absensi::where('user_id', $faza->id)->sole();
+        $this->assertSame($absensi->id, $cocok->fresh()->absensi_id);
+        $this->assertSame(['hadir', 'diwakilkan'], [$absensi->status_kehadiran, $absensi->metode_absensi]);
+        foreach ($lewati as $w) {
+            $this->assertNull($w->fresh()->absensi_id);
+        }
+        $this->assertSame(2, Absensi::count());
+        $this->actingAs($faza)->get(route('user.absensi.riwayat'))->assertOk()->assertSee('Diwakilkan oleh Ahmad Fauzi');
+    }
+
     public function test_pages_render_for_both_roles(): void
     {
         foreach (['user' => $this->pencatat, 'administrator' => $this->admin] as $role => $akun) {

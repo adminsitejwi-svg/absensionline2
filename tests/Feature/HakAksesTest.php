@@ -190,4 +190,14 @@ class HakAksesTest extends TestCase
         $this->assertSame('administrator', $user->role);
         $this->assertSame($role->id, $user->role_id);
     }
+
+    public function test_role_dibaca_sekali_untuk_banyak_akun(): void
+    {
+        $akun = User::factory()->count(20)->create(['role' => 'user']);
+        HakAkses::lupakan();
+        HakAkses::tersedia();
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        $akun->each(fn ($u) => HakAkses::halaman($u));
+        $this->assertLessThanOrEqual(3, count(\Illuminate\Support\Facades\DB::getQueryLog()));
+    }
 }

@@ -29,6 +29,9 @@ class HakAkses
     /** @var array<int, array{role: ?Role, halaman: array}> */
     private static array $cache = [];
 
+    /** role & halamannya cukup dibaca sekali per permintaan, berapa pun jumlah akunnya: @var array<string, array{0: ?Role, 1: array}> */
+    private static array $cacheRole = [];
+
     public static function tersedia(): bool
     {
         return self::$tersedia ??= Schema::hasTable('roles') && Schema::hasColumn('users', 'role_id');
@@ -38,6 +41,7 @@ class HakAkses
     public static function lupakan(): void
     {
         self::$cache = [];
+        self::$cacheRole = [];
         self::$tersedia = null;
     }
 
@@ -186,6 +190,15 @@ class HakAkses
         return null;
     }
 
+    private static function dataRole(User $user): array
+    {
+        $role = $user->role_id ? Role::find($user->role_id) : null;
+        // akun tanpa role (mis. dibuat sebelum hak akses ada) memakai role bawaan jenis loginnya
+        $role ??= Role::bawaan((string) $user->role);
+
+        return [$role, $role ? $role->halaman() : []];
+    }
+
     private static function data(User $user): array
     {
         $id = (int) $user->getKey();
@@ -194,14 +207,12 @@ class HakAkses
             return self::$cache[$id];
         }
 
-        $role = $user->role_id ? Role::find($user->role_id) : null;
-        // akun tanpa role (mis. dibuat sebelum hak akses ada) memakai role bawaan jenis loginnya
-        $role ??= Role::bawaan((string) $user->role);
+        [$role, $halamanRole] = self::$cacheRole["{$user->role_id}|{$user->role}"] ??= self::dataRole($user);
 
         if ($user->akses_khusus && ! ($role?->is_admin)) {
             $halaman = DB::table('user_akses')->where('user_id', $id)->pluck('halaman')->all();
         } else {
-            $halaman = $role ? $role->halaman() : [];
+            $halaman = $halamanRole;
         }
 
         return self::$cache[$id] = [
