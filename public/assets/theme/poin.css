@@ -60,13 +60,16 @@ html.dark .poin {
 .poin-tip div { display: flex; align-items: center; gap: 6px; }
 .poin-tip i { width: 12px; height: 3px; border-radius: 2px; }
 
-.poin-baris { display: grid; grid-template-columns: minmax(80px, 32%) 1fr 44px; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; }
+.poin-baris { display: grid; grid-template-columns: minmax(70px, 28%) 1fr 36px 36px 36px; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; }
 .poin-baris .nama { overflow-wrap: anywhere; }
 .poin-baris .batang { display: flex; gap: 2px; height: 16px; }
 .poin-baris .batang span { height: 100%; min-width: 2px; }
 .poin-baris .batang span:last-child { border-radius: 0 4px 4px 0; }
 .poin-baris:hover .batang { filter: brightness(1.1); }
 .poin-baris b { font-variant-numeric: tabular-nums; }
+.poin-baris > :nth-child(n + 3) { text-align: center; }
+.poin-baris.kepala, .poin-baris .nol { color: var(--pn-teks); }
+.poin-baris.kepala { font-weight: 600; }
 
 /* ----- tabel riwayat ----- */
 /* izin kuning, sakit merah (jumlahnya dihitung, tanpa poin) */

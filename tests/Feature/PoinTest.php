@@ -143,10 +143,10 @@ class PoinTest extends TestCase
         $isi = $this->actingAs($this->admin)->get(route('administrator.poin.index', ['bulan' => 2]))->assertOk()
             ->assertSee('Poin Absensi Remaja Dan Remaji Februari 2027')->getContent();
         preg_match('/data-poin-peringkat="([^"]*)"/', $isi, $m);
-        $nama = array_column(json_decode(html_entity_decode($m[1]), true), 'nama');
-        $this->assertCount(12, $nama); // Jamaah Uji + 11 orang; yang hanya izin tidak memiliki poin
-        $this->assertSame('Jamaah Uji', $nama[0]);
-        $this->assertNotContains('Remaja 12', $nama);
+        $baris = array_column(json_decode(html_entity_decode($m[1]), true), null, 'nama');
+        $this->assertCount(13, $baris); // Jamaah Uji + 12 orang; admin belum memiliki absensi
+        $this->assertSame('Jamaah Uji', array_key_first($baris));
+        $this->assertSame(['nama' => 'Remaja 12', 'poin' => ['daerah' => 0, 'desa' => 0, 'kelompok' => 0], 'izin' => 1, 'sakit' => 0], $baris['Remaja 12']);
 
         $this->get(route('administrator.poin.index'))->assertSee('Poin Absensi Remaja Dan Remaji Januari - Desember 2027');
     }

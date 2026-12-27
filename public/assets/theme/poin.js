@@ -139,6 +139,8 @@
         var jumlah = function(b) { return kunci.reduce(function(a, k) { return a + b.poin[k]; }, 0); };
         var maks = Math.max.apply(null, baris.map(jumlah));
         legenda(el, kunci.map(function(k) { return [k, JENIS[k]]; }));
+        var kepala = elemen('div', 'poin-baris kepala', null, el);
+        ['', '', 'Poin', 'Izin', 'Sakit'].forEach(function(t) { elemen('span', '', t, kepala); });
         baris.forEach(function(b) {
             var r = elemen('div', 'poin-baris', null, el), isi = kunci.filter(function(k) { return b.poin[k]; });
             elemen('span', 'nama', b.nama, r);
@@ -149,7 +151,9 @@
                 s.style.background = warna(k);
             });
             elemen('b', '', jumlah(b), r);
-            pasangTip(r, b.nama, isi.map(function(k) { return [b.poin[k], JENIS[k], k]; }));
+            ['izin', 'sakit'].forEach(function(k) { elemen('span', b[k] ? 'poin-' + k : 'nol', b[k], r); });
+            pasangTip(r, b.nama, isi.map(function(k) { return [b.poin[k], 'poin ' + JENIS[k], k]; })
+                .concat([[b.izin, 'kali Izin', 'izin'], [b.sakit, 'kali Sakit', 'sakit']]));
         });
     }
 

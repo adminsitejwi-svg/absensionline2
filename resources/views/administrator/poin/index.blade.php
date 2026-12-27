@@ -3,10 +3,12 @@
 @php
     use App\Support\Poin;
     $periode = ($bulan ? Poin::BULAN[$bulan] : 'Januari - Desember') . ' ' . $tahun;
-    // semua yang sudah memiliki poin, tertinggi dulu
-    $peringkat = $rekap->where('poin', '>', 0)->map(fn ($r) => [
+    // semua yang sudah memiliki absensi (izin & sakit hanya dihitung jumlahnya, tanpa poin), poin tertinggi dulu
+    $peringkat = $rekap->filter(fn ($r) => array_sum($r['total']))->map(fn ($r) => [
         'nama' => $r['nama'] . ($r['wakil'] ? ' (diwakilkan)' : ''),
         'poin' => array_map(Poin::poin(...), $r['perJenis']),
+        'izin' => $r['total']['izin'],
+        'sakit' => $r['total']['sakit'],
     ])->values();
 @endphp
 
