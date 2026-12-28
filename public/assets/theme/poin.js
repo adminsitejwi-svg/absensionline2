@@ -1,5 +1,6 @@
 /* Grafik Peningkatan Poin (SVG, tanpa library):
-   [data-poin-garis] total berjalan, [data-poin-kolom] poin per bulan (data-satuan="kali": jumlah kehadiran), [data-poin-peringkat] poin per orang, tertinggi dulu */
+   [data-poin-garis] total berjalan, [data-poin-kolom] poin per bulan (data-satuan="kali": jumlah kehadiran;
+   data-poin-tahunan + data-tahun: tampilan per tahun lewat tombol [data-poin-mode]; data-sorot: bulan yang disorot), [data-poin-peringkat] poin per orang, tertinggi dulu */
 (function() {
     var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     var JENIS = { daerah: 'Daerah', desa: 'Desa', kelompok: 'Kelompok' };
@@ -65,12 +66,13 @@
 
     function kosong(el) { elemen('p', 'poin-kosong', 'Belum ada data pada periode ini', el); }
 
-    // ---- bidang grafik 12 bulan + garis bantu ----
-    function bidang(el, maks) {
+    // ---- bidang grafik (12 bulan, atau label lain) + garis bantu ----
+    function bidang(el, maks, label) {
+        label = label || BULAN;
         var lebar = Math.max(280, el.clientWidth), dasar = TINGGI - BAWAH;
         var kasar = maks / 4, pangkat = Math.pow(10, Math.floor(Math.log10(kasar)));
         var langkah = Math.max(1, [1, 2, 5, 10].map(function(n) { return n * pangkat; }).find(function(n) { return n >= kasar; }));
-        var puncak = Math.ceil(maks / langkah) * langkah, pita = (lebar - KIRI - KANAN) / 12;
+        var puncak = Math.ceil(maks / langkah) * langkah, pita = (lebar - KIRI - KANAN) / label.length;
         var s = svg('svg', { 'class': 'poin-svg', viewBox: '0 0 ' + lebar + ' ' + TINGGI, height: TINGGI }, el);
         var x = function(i) { return KIRI + pita * (i + .5); };
         var y = function(v) { return dasar - (dasar - ATAS) * v / puncak; };
@@ -79,7 +81,7 @@
             svg('line', { x1: KIRI, x2: lebar - KANAN, y1: y(v), y2: y(v), style: 'stroke:var(--pn-' + (v ? 'grid' : 'sumbu') + ')' }, s);
             svg('text', { x: KIRI - 8, y: y(v) + 4, 'text-anchor': 'end' }, s).textContent = v.toLocaleString('id-ID');
         }
-        BULAN.forEach(function(b, i) {
+        label.forEach(function(b, i) {
             if (pita < 28 && i % 2) return;
             svg('text', { x: x(i), y: TINGGI - 8, 'text-anchor': 'middle' }, s).textContent = b;
         });
@@ -91,13 +93,16 @@
     }
 
     function kolom(el, seri) {
-        var total = BULAN.map(function(_, i) { return seri.reduce(function(a, s) { return a + s.nilai[i]; }, 0); });
+        var tahunan = el.dataset.mode === 'tahun', label = tahunan ? JSON.parse(el.dataset.tahun) : BULAN;
+        var sorot = tahunan || !el.dataset.sorot ? -1 : el.dataset.sorot - 1;
+        if (tahunan) seri = JSON.parse(el.dataset.poinTahunan);
+        var total = label.map(function(_, i) { return seri.reduce(function(a, s) { return a + s.nilai[i]; }, 0); });
         var maks = Math.max.apply(null, total);
         if (!maks) return kosong(el);
         var judul = el.dataset.satuan === 'kali' ? 'Total absensi' : 'Total poin';
 
         legenda(el, seri.map(function(s) { return [s.kunci, s.nama]; }));
-        var g = bidang(el, maks), w = Math.min(24, g.pita * .6);
+        var g = bidang(el, maks, label), w = Math.min(tahunan ? 56 : 24, g.pita * .6);
         total.forEach(function(t, i) {
             if (!t) return;
             var isi = seri.filter(function(s) { return s.nilai[i]; }), tumpuk = 0, kiri = g.x(i) - w / 2;
@@ -107,13 +112,13 @@
                 var atas = Math.min(g.y(tumpuk), bawah - 1);
                 var r = n === isi.length - 1 ? Math.min(4, bawah - atas) : 0;
                 svg('path', {
-                    style: 'fill:' + warna(s.kunci),
+                    style: 'fill:' + warna(s.kunci) + (sorot < 0 || sorot === i ? '' : ';opacity:.3'),
                     d: 'M' + kiri + ',' + bawah + 'V' + (atas + r) + 'q0,' + -r + ' ' + r + ',' + -r +
                         'h' + (w - 2 * r) + 'q' + r + ',0 ' + r + ',' + r + 'V' + bawah + 'Z'
                 }, g.svg);
             });
-            if (total.indexOf(maks) === i) svg('text', { 'class': 'akhir', x: g.x(i), y: g.y(t) - 6, 'text-anchor': 'middle' }, g.svg).textContent = t.toLocaleString('id-ID');
-            pasangTip(g.sasaran(i), BULAN[i], [[t, judul]].concat(isi.map(function(s) { return [s.nilai[i], s.nama, s.kunci]; })));
+            if (tahunan || (sorot < 0 ? total.indexOf(maks) : sorot) === i) svg('text', { 'class': 'akhir', x: g.x(i), y: g.y(t) - 6, 'text-anchor': 'middle' }, g.svg).textContent = t.toLocaleString('id-ID');
+            pasangTip(g.sasaran(i), label[i], [[t, judul]].concat(isi.map(function(s) { return [s.nilai[i], s.nama, s.kunci]; })));
         });
     }
 
@@ -166,6 +171,24 @@
             });
         });
     }
+
+    // ---- tombol Per Bulan / Per Tahun: pilihan tetap diingat setelah halaman disaring ----
+    document.querySelectorAll('.poin-mode').forEach(function(grup, n) {
+        var kartu = grup.closest('.card'), el = kartu.querySelector('[data-poin-tahunan]'), kunci = 'poin-mode-' + n;
+        function pilih(mode) {
+            el.dataset.mode = mode;
+            kartu.querySelector('[data-poin-judul]').textContent = mode === 'tahun' ? 'per Tahun' : 'per Bulan';
+            grup.querySelectorAll('button').forEach(function(b) { b.setAttribute('aria-pressed', b.dataset.poinMode === mode); });
+        }
+        grup.addEventListener('click', function(e) {
+            var b = e.target.closest('[data-poin-mode]');
+            if (!b) return;
+            pilih(b.dataset.poinMode);
+            try { sessionStorage.setItem(kunci, b.dataset.poinMode); } catch (_) { }
+            gambar();
+        });
+        try { if (sessionStorage.getItem(kunci) === 'tahun') pilih('tahun'); } catch (_) { }
+    });
 
     gambar();
     var lebar = innerWidth, tunggu;

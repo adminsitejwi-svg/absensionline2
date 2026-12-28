@@ -20,16 +20,16 @@ class PoinController extends Controller
         $jenis = isset(Poin::JENIS[(string) $request->string('jenis')]) ? (string) $request->string('jenis') : null;
 
         $kehadiran = Poin::kehadiran($tahun);
+        $wakil = Poin::wakil($tahun);
         $akun = User::orderBy('nama')->get(['id', 'nama', 'kode_pengguna', 'status'])->keyBy('id');
 
         // satu baris per akun, lalu satu baris per orang yang diwakilkan (poinnya terpisah dari akun)
         $orang = $akun->map(fn (User $u) => [
             'user' => $u, 'wakil' => null, 'nama' => $u->nama, 'perBulan' => $kehadiran[$u->id] ?? [], 'tampil' => $u->status,
-        ])->values()->concat(collect(Poin::wakil($tahun))->values()->map(fn ($w) => [
+        ])->values()->concat(collect($wakil)->values()->map(fn ($w) => [
             'user' => $akun[$w['user_id']], 'wakil' => $w['kunci'], 'nama' => $w['nama'], 'perBulan' => $w['perBulan'], 'tampil' => true,
         ]));
 
-        $gabungan = [];
         $rekap = [];
 
         foreach ($orang as $o) {
@@ -39,12 +39,6 @@ class PoinController extends Controller
             }
             if ($jenis) {
                 $perBulan = array_map(fn ($isi) => array_intersect_key($isi, [$jenis => 1]), $perBulan);
-            }
-
-            foreach ($perBulan as $b => $isi) {
-                foreach ($isi as $j => $sel) {
-                    $gabungan[$b][$j] = Poin::gabung([$gabungan[$b][$j] ?? [], $sel]);
-                }
             }
 
             $perJenis = Poin::perJenis($perBulan);
@@ -58,7 +52,30 @@ class PoinController extends Controller
 
         $rekap = collect($rekap)->sortByDesc('poin')->values();
 
-        return view('administrator.poin.index', compact('tahun', 'bulan', 'jenis', 'rekap', 'gabungan'));
+        return view('administrator.poin.index', compact('tahun', 'bulan', 'jenis', 'rekap') + [
+            // grafik per bulan & per tahun selalu utuh: saringan bulan hanya menyorot bulannya
+            'perBulan' => self::jumlahkan($kehadiran, $wakil, $jenis),
+            'perTahun' => collect(Poin::daftarTahun())->reverse()->mapWithKeys(fn ($t) => [
+                $t => Poin::perJenis($t === $tahun
+                    ? self::jumlahkan($kehadiran, $wakil, $jenis)
+                    : self::jumlahkan(Poin::kehadiran($t), Poin::wakil($t), $jenis)),
+            ])->all(),
+        ]);
+    }
+
+    /** absensi semua orang: [bulan][jenis] => sel */
+    private static function jumlahkan(array $kehadiran, array $wakil, ?string $jenis): array
+    {
+        $hasil = [];
+        foreach ([...array_values($kehadiran), ...array_column($wakil, 'perBulan')] as $perBulan) {
+            foreach ($perBulan as $b => $isi) {
+                foreach ($jenis ? array_intersect_key($isi, [$jenis => 1]) : $isi as $j => $sel) {
+                    $hasil[$b][$j] = Poin::gabung([$hasil[$b][$j] ?? [], $sel]);
+                }
+            }
+        }
+
+        return $hasil;
     }
 
     public function show(Request $request, User $user)

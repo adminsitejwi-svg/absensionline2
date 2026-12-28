@@ -151,6 +151,39 @@ class PoinTest extends TestCase
         $this->get(route('administrator.poin.index'))->assertSee('Poin Absensi Remaja Dan Remaji Januari - Desember 2027');
     }
 
+    public function test_grafik_per_bulan_dan_per_tahun_tetap_tampil_saat_disaring(): void
+    {
+        $this->absen('2026-12-19', 'hadir');
+        $this->absen('2027-01-10', 'terlambat', 'desa');
+        $this->absen('2027-02-01', 'izin');
+        $this->absen('2027-02-02', 'hadir');
+        $ambil = function (array $saring) {
+            $isi = $this->actingAs($this->admin)->get(route('administrator.poin.index', $saring))->assertOk()->getContent();
+            $data = [];
+            foreach (['kolom', 'tahunan'] as $nama) {
+                $this->assertSame(2, preg_match_all('/data-poin-' . $nama . '="([^"]*)"/', $isi, $m));
+                $data[$nama] = array_map(fn ($j) => array_column(json_decode(html_entity_decode($j), true), 'nilai', 'kunci'), $m[1]);
+            }
+            $this->assertStringContainsString('data-tahun="[2026,2027]"', $isi);
+            $this->assertStringContainsString('data-sorot="' . ($saring['bulan'] ?? '') . '"', $isi);
+
+            return $data;
+        };
+
+        $semua = $ambil([]);
+        $this->assertSame([4, 0], array_slice($semua['kolom'][0]['desa'], 0, 2));
+        $this->assertSame([0, 5], array_slice($semua['kolom'][0]['kelompok'], 0, 2));
+        $this->assertSame([0, 1], array_slice($semua['kolom'][1]['izin'], 0, 2));
+        $this->assertSame(['daerah' => [0, 0], 'desa' => [0, 4], 'kelompok' => [5, 5]], $semua['tahunan'][0]);
+        $this->assertSame(['hadir' => [1, 1], 'terlambat' => [0, 1], 'izin' => [0, 1], 'sakit' => [0, 0]], $semua['tahunan'][1]);
+
+        $this->assertSame($semua, $ambil(['bulan' => 2])); // saringan bulan hanya menyorot
+        $this->assertSame($semua['tahunan'], $ambil(['tahun' => 2026])['tahunan']);
+        $desa = $ambil(['jenis' => 'desa', 'bulan' => 1]);
+        $this->assertSame(['daerah' => [0, 0], 'desa' => [0, 4], 'kelompok' => [0, 0]], $desa['tahunan'][0]);
+        $this->assertSame([0, 0], $desa['tahunan'][1]['hadir']);
+    }
+
     public function test_halaman_poin_setiap_jadwal(): void
     {
         $this->absen('2027-02-01', 'terlambat', 'desa');

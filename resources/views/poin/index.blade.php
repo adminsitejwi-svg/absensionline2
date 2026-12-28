@@ -64,7 +64,7 @@
             </div></div>
             <div class="card"><div class="card-body">
                 <h3 class="text-lg font-bold">Poin yang didapat per bulan</h3>
-                <div data-poin-kolom="{{ json_encode(Poin::seriBulanan($perBulan)) }}"></div>
+                <div data-poin-kolom="{{ json_encode(Poin::seriJenis($perBulan)) }}"></div>
             </div></div>
             <div class="card"><div class="card-body">
                 <h3 class="text-lg font-bold">Absensi per Bulan (On Time, Terlambat, Izin, Sakit)</h3>

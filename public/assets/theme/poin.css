@@ -47,6 +47,12 @@ html.dark .poin {
 .poin-ringkas small { font-size: 13px; color: var(--pn-teks); margin-top: auto; }
 
 /* ----- grafik ----- */
+.poin-kepala { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+.poin-kepala h3 { flex: 1 1 260px; }
+.poin-mode { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--rf-border); border-radius: 12px; }
+.poin-mode button { padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--rf-text); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.poin-mode button:hover { background: var(--rf-soft); }
+.poin-mode button[aria-pressed="true"] { background: #078148; color: #fff !important; }
 .poin-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; font-size: 13px; color: var(--pn-teks); }
 .poin-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .poin-svg { display: block; width: 100%; }

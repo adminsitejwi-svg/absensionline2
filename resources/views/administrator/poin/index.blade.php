@@ -10,6 +10,14 @@
         'izin' => $r['total']['izin'],
         'sakit' => $r['total']['sakit'],
     ])->values();
+    // setiap grafik dapat ditampilkan per bulan (tahun terpilih) atau per tahun
+    $daftarTahun = array_keys($perTahun);
+    $grafik = [
+        ['judul' => 'Poin Semua Jamaah', 'isi' => implode(', ', Poin::JENIS), 'satuan' => 'poin',
+            'bulan' => Poin::seriJenis($perBulan), 'tahun' => Poin::seriJenis($perTahun, $daftarTahun)],
+        ['judul' => 'Absensi Semua Jamaah', 'isi' => implode(', ', Poin::STATUS), 'satuan' => 'kali',
+            'bulan' => Poin::seriStatus($perBulan), 'tahun' => Poin::seriStatus($perTahun, $daftarTahun)],
+    ];
 @endphp
 
 @section('title', 'Data Peningkatan Poin')
@@ -48,17 +56,20 @@
             </label>
         </form>
 
-        <div class="{{ $bulan ? '' : 'poin-dua' }}">
-            @unless ($bulan)
+        <div class="poin-dua">
+            @foreach ($grafik as $g)
                 <div class="card"><div class="card-body">
-                    <h3 class="text-lg font-bold">Poin Semua Jamaah per Bulan (Daerah, Desa, Kelompok)</h3>
-                    <div data-poin-kolom="{{ json_encode(Poin::seriBulanan($gabungan)) }}"></div>
+                    <div class="poin-kepala">
+                        <h3 class="text-lg font-bold">{{ $g['judul'] }} <span data-poin-judul>per Bulan</span> ({{ $g['isi'] }})</h3>
+                        <div class="poin-mode" role="group" aria-label="Tampilan grafik {{ $g['judul'] }}">
+                            <button type="button" data-poin-mode="bulan" aria-pressed="true">Per Bulan</button>
+                            <button type="button" data-poin-mode="tahun" aria-pressed="false">Per Tahun</button>
+                        </div>
+                    </div>
+                    <div data-poin-kolom="{{ json_encode($g['bulan']) }}" data-poin-tahunan="{{ json_encode($g['tahun']) }}" data-tahun="{{ json_encode($daftarTahun) }}"
+                        data-sorot="{{ $bulan }}" data-satuan="{{ $g['satuan'] }}"></div>
                 </div></div>
-                <div class="card"><div class="card-body">
-                    <h3 class="text-lg font-bold">Absensi Semua Jamaah per Bulan (On Time, Terlambat, Izin, Sakit)</h3>
-                    <div data-poin-kolom="{{ json_encode(Poin::seriStatus($gabungan)) }}" data-satuan="kali"></div>
-                </div></div>
-            @endunless
+            @endforeach
             <div class="card"><div class="card-body">
                 <h3 class="text-lg font-bold">Poin Absensi Remaja Dan Remaji {{ $periode }}</h3>
                 <div data-poin-peringkat="{{ $peringkat->toJson() }}"></div>

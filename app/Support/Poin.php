@@ -170,20 +170,23 @@ class Poin
         return $hasil;
     }
 
-    /** data grafik poin per bulan menurut jenis: [['nama' => .., 'kunci' => .., 'nilai' => [12 angka]], ...] */
-    public static function seriBulanan(array $perBulan): array
+    /**
+     * Data grafik poin menurut jenis: [['nama' => .., 'kunci' => .., 'nilai' => [angka per kolom]], ...]
+     * $kolom = kunci $data yang menjadi kolom grafik: 12 bulan (bawaan) atau daftar tahun.
+     */
+    public static function seriJenis(array $data, ?array $kolom = null): array
     {
         return array_map(fn ($jenis) => [
             'nama' => self::JENIS[$jenis],
             'kunci' => $jenis,
-            'nilai' => array_map(fn ($b) => self::poin($perBulan[$b][$jenis] ?? []), range(1, 12)),
+            'nilai' => array_map(fn ($k) => self::poin($data[$k][$jenis] ?? []), $kolom ?? range(1, 12)),
         ], array_keys(self::JENIS));
     }
 
-    /** data grafik jumlah absensi per bulan menurut status (On Time, Terlambat, Izin, Sakit) */
-    public static function seriStatus(array $perBulan): array
+    /** data grafik jumlah absensi menurut status (On Time, Terlambat, Izin, Sakit); $kolom seperti seriJenis() */
+    public static function seriStatus(array $data, ?array $kolom = null): array
     {
-        $total = array_map(fn ($b) => self::gabung($perBulan[$b] ?? []), range(1, 12));
+        $total = array_map(fn ($k) => self::gabung($data[$k] ?? []), $kolom ?? range(1, 12));
 
         return array_map(fn ($status) => [
             'nama' => self::STATUS[$status],
