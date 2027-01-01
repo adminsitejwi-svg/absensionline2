@@ -72,18 +72,22 @@
         var lebar = Math.max(280, el.clientWidth), dasar = TINGGI - BAWAH;
         var kasar = maks / 4, pangkat = Math.pow(10, Math.floor(Math.log10(kasar)));
         var langkah = Math.max(1, [1, 2, 5, 10].map(function(n) { return n * pangkat; }).find(function(n) { return n >= kasar; }));
-        var puncak = Math.ceil(maks / langkah) * langkah, pita = (lebar - KIRI - KANAN) / label.length;
+        var puncak = Math.ceil(maks / langkah) * langkah, sempit = lebar < 480;
+        // layar sempit: tepi dirapatkan dan nama bulan dimiringkan supaya semua bulan (Jan - Des) tetap terlihat
+        var kiri = sempit ? Math.min(KIRI, puncak.toLocaleString('id-ID').length * 7 + 12) : KIRI, kanan = sempit ? 2 : KANAN;
+        var pita = (lebar - kiri - kanan) / label.length, miring = pita < 28;
         var s = svg('svg', { 'class': 'poin-svg', viewBox: '0 0 ' + lebar + ' ' + TINGGI, height: TINGGI }, el);
-        var x = function(i) { return KIRI + pita * (i + .5); };
+        var x = function(i) { return kiri + pita * (i + .5); };
         var y = function(v) { return dasar - (dasar - ATAS) * v / puncak; };
 
         for (var v = 0; v <= puncak; v += langkah) {
-            svg('line', { x1: KIRI, x2: lebar - KANAN, y1: y(v), y2: y(v), style: 'stroke:var(--pn-' + (v ? 'grid' : 'sumbu') + ')' }, s);
-            svg('text', { x: KIRI - 8, y: y(v) + 4, 'text-anchor': 'end' }, s).textContent = v.toLocaleString('id-ID');
+            svg('line', { x1: kiri, x2: lebar - kanan, y1: y(v), y2: y(v), style: 'stroke:var(--pn-' + (v ? 'grid' : 'sumbu') + ')' }, s);
+            svg('text', { x: kiri - 8, y: y(v) + 4, 'text-anchor': 'end' }, s).textContent = v.toLocaleString('id-ID');
         }
         label.forEach(function(b, i) {
-            if (pita < 28 && i % 2) return;
-            svg('text', { x: x(i), y: TINGGI - 8, 'text-anchor': 'middle' }, s).textContent = b;
+            svg('text', miring
+                ? { 'text-anchor': 'end', transform: 'translate(' + (x(i) + 5) + ',' + (dasar + 12) + ') rotate(-45)' }
+                : { x: x(i), y: TINGGI - 8, 'text-anchor': 'middle' }, s).textContent = b;
         });
 
         return {

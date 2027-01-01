@@ -55,7 +55,7 @@ html.dark .poin {
 .poin-mode button[aria-pressed="true"] { background: #078148; color: #fff !important; }
 .poin-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; font-size: 13px; color: var(--pn-teks); }
 .poin-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
-.poin-svg { display: block; width: 100%; }
+.poin-svg { display: block; width: 100%; overflow: visible; }
 .poin-svg text { font-size: 12px; fill: var(--pn-teks); }
 .poin-svg .akhir { font-weight: 700; font-size: 13px; }
 .poin-svg .pita { fill: transparent; outline: none; }
